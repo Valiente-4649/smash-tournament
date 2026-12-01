@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Smash Tournament</title>
+<meta name="theme-color" content="#0b0709">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Dela+Gothic+One&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0b1020;--card:#141b2f;--card2:#10172a;--text:#eef2ff;--muted:#9ba6c3;--line:#2a3555;--accent:#7c9cff;--good:#38d39f;--warn:#ffc857;--danger:#ff6b7a}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#090d19,#10172a 55%,#0b1020);color:var(--text);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}button{border:0;border-radius:10px;padding:10px 14px;cursor:pointer;background:#26345a;color:#fff}button.primary{background:var(--accent);color:#071022;font-weight:800}button.good{background:var(--good);color:#06150f;font-weight:800}button.danger{background:var(--danger);color:#21060b}button:disabled{opacity:.45;cursor:not-allowed}.wrap{max-width:1400px;margin:auto;padding:18px}.top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.brand{font-size:24px;font-weight:900}.pill{padding:5px 9px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:12px}.nav{display:flex;gap:8px;margin:16px 0;flex-wrap:wrap}.nav button.active{background:var(--accent);color:#071022}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}.card{grid-column:span 12;background:rgba(20,27,47,.92);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 10px 30px #0003}.half{grid-column:span 6}.third{grid-column:span 4}.muted{color:var(--muted)}.title{font-weight:900;font-size:18px;margin-bottom:10px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.field{display:flex;flex-direction:column;gap:6px;margin:8px 0}.field input,.field select{background:#0b1224;border:1px solid var(--line);color:#fff;border-radius:10px;padding:10px}.notice{padding:10px 12px;border-radius:10px;background:#18233e;border:1px solid var(--line);color:#dbe4ff}.success{border-color:#246c55;background:#10271f}.error{border-color:#7a3040;background:#2a1118}.players{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.player{padding:10px;background:#0e1528;border:1px solid var(--line);border-radius:10px}.matches{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}.match{background:#0d1426;border:1px solid var(--line);border-radius:14px;padding:12px}.match.playing{border-color:#4f78ff;box-shadow:0 0 0 1px #4f78ff33}.match.done{opacity:.8}.match-head{display:flex;justify-content:space-between;gap:8px;align-items:center}.tag{font-size:11px;border-radius:999px;padding:4px 7px;background:#202c4a;color:#cbd6f4}.scoreline{display:grid;grid-template-columns:1fr auto;gap:5px;align-items:center;margin-top:10px}.scoreline b{font-size:16px}.score{font-size:22px;font-weight:900}.small{font-size:12px}.hidden{display:none!important}.footer{padding:28px 0;color:var(--muted);font-size:12px;text-align:center}.admin-panel{position:sticky;top:10px}
@@ -74,12 +77,372 @@ button{background:#3a2b27;color:#fff1e4;border:1px solid #78503a;border-radius:9
 @media(max-width:800px){.wrap{padding:10px}.top{padding:14px}.smash-mark{width:45px;height:45px}.smash-mark:before{width:8px}.smash-mark:after{height:7px}.brand{gap:10px}.brand-main{font-size:clamp(17px,4.5vw,23px)}.brand-kicker{font-size:8px;letter-spacing:.14em}.top #eventSub{margin-left:55px}.nav{margin-top:8px}.nav button{font-size:12px;padding:10px 12px;min-height:43px}.card{padding:13px}.mapbtn{min-height:108px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
 
+
+/* ==========================================================
+   v23 — SMASH MAX（大乱闘スタイル演出レイヤー）
+   ロジックには触れず、見た目だけを上書きするレイヤー
+   ========================================================== */
+:root{
+  --sm-red:#ff2a3a;--sm-red2:#b3001b;--sm-gold:#ffd23f;--sm-gold2:#ff9f1c;
+  --sm-blue:#1f8bff;--sm-green:#21c15e;--sm-yellow:#ffc21a;--sm-purple:#9b5cff;
+  --sm-ink:#07070a;--sm-panel:#141017;--sm-edge:#ffffff14;
+  --sm-font-head:"Dela Gothic One","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  --sm-font-num:"Anton","Impact","Arial Narrow Bold",sans-serif;
+}
+body{
+  background:
+    radial-gradient(ellipse 90% 40% at 50% -6%,#ff2a3a55 0%,#7a0a1640 40%,transparent 75%),
+    radial-gradient(ellipse 60% 30% at 100% 100%,#ff9f1c1c 0%,transparent 70%),
+    linear-gradient(180deg,#0b0709 0%,#110a0d 50%,#07060a 100%);
+  background-attachment:fixed;
+}
+/* 集中線っぽい放射ライン（ゆっくり回転） */
+body:before{
+  content:"";position:fixed;pointer-events:none;z-index:-1;
+  left:50%;top:-40vmax;width:200vmax;height:200vmax;margin-left:-100vmax;opacity:.5;
+  background:repeating-conic-gradient(from 0deg,#ff3b2e0c 0deg 4deg,transparent 4deg 13deg);
+  -webkit-mask:radial-gradient(circle at 50% 50%,#000 0%,#0008 30%,transparent 55%);
+          mask:radial-gradient(circle at 50% 50%,#000 0%,#0008 30%,transparent 55%);
+  animation:smSpin 120s linear infinite;
+}
+@keyframes smSpin{to{transform:rotate(360deg)}}
+
+/* 火の粉 */
+#smEmbers{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#smEmbers i{position:absolute;bottom:-12px;width:4px;height:4px;border-radius:50%;
+  background:radial-gradient(circle,#fff6c9 0%,#ffb12b 45%,#ff3b1f00 75%);
+  box-shadow:0 0 8px #ff8a1f;opacity:0;animation:smEmber linear infinite}
+@keyframes smEmber{
+  0%{transform:translate(0,0) scale(1);opacity:0}
+  10%{opacity:.9}
+  100%{transform:translate(var(--dx,30px),-105vh) scale(.3);opacity:0}
+}
+.wrap{position:relative;z-index:1}
+
+/* ---------- ヘッダー ---------- */
+.top{
+  border:0;border-radius:0;padding:26px clamp(16px,3vw,34px) 24px;
+  background:
+    linear-gradient(100deg,#ff2a3a 0 7px,transparent 7px),
+    radial-gradient(ellipse at 0% 0%,#ff2a3a66,transparent 55%),
+    radial-gradient(ellipse at 100% 120%,#ff9f1c33,transparent 50%),
+    linear-gradient(100deg,#25090d 0%,#130b0f 60%,#0d0a0e 100%);
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%);
+  box-shadow:none;
+}
+.top:before{ /* 斜めの光の帯 */
+  content:"";position:absolute;top:-50%;bottom:-50%;width:38%;right:-6%;
+  background:linear-gradient(90deg,transparent,#ffffff10 40%,#ffd23f1a 50%,#ffffff08 60%,transparent);
+  transform:skewX(-24deg);pointer-events:none;animation:smSheen 6s ease-in-out infinite;
+}
+@keyframes smSheen{0%,55%{transform:translateX(120%) skewX(-24deg)}100%{transform:translateX(-320%) skewX(-24deg)}}
+.top:after{height:4px;background:linear-gradient(90deg,var(--sm-red2),var(--sm-red) 30%,var(--sm-gold) 55%,var(--sm-red) 80%,transparent)}
+.brand-kicker{color:var(--sm-gold);letter-spacing:.32em;font-weight:900}
+.brand-main{
+  font-family:var(--sm-font-head);font-weight:400;font-size:clamp(24px,4.4vw,44px);
+  letter-spacing:.04em;font-style:italic;transform:skewX(-6deg);
+  background:linear-gradient(180deg,#fff 0%,#fff 45%,#ffd9a0 60%,#ff9f1c 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 0 #7a0a16) drop-shadow(0 0 18px #ff3b2e66);
+  text-shadow:none;
+}
+.brand-main em{color:transparent;background:linear-gradient(180deg,#fff3b0,#ffd23f 40%,#ff7a1a);-webkit-background-clip:text;background-clip:text}
+.smash-mark{animation:smPulse 2.6s ease-in-out infinite}
+@keyframes smPulse{0%,100%{box-shadow:0 0 0 2px #f8a54e55,0 0 22px #ff702b55,inset 0 0 12px #ffe8a2}50%{box-shadow:0 0 0 3px #ffd23f88,0 0 40px #ff3b2ebb,inset 0 0 14px #fff}}
+.top #eventSub{font-family:var(--sm-font-head);font-size:13px;letter-spacing:.12em;color:#ffe1c2;margin-top:8px}
+.pill{border-radius:4px;background:#1b0d10;border:1px solid #ff2a3a66;color:#ffd7b0;font-weight:800;
+  transform:skewX(-10deg);display:inline-block}
+.top .row .pill{background:linear-gradient(100deg,#2b0c11,#160a0d);box-shadow:inset 3px 0 var(--sm-red)}
+#statusPill{animation:smBlink 2.4s ease-in-out infinite}
+@keyframes smBlink{0%,100%{box-shadow:inset 3px 0 var(--sm-red),0 0 0 #ff2a3a00}50%{box-shadow:inset 3px 0 var(--sm-gold),0 0 16px #ff2a3a66}}
+
+/* ---------- メニュー（色分けタイル） ---------- */
+.nav{background:#0b0709ee;border-bottom:0;gap:8px;padding:12px 2px;margin:12px 0 18px;
+  box-shadow:0 10px 24px -14px #000}
+.nav button{
+  --c:#ff2a3a;position:relative;overflow:hidden;
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:0;
+  min-height:76px;padding:10px 16px 10px 14px;border:0;border-radius:4px;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--c) 30%,#140f12) 0%,#151014 70%);
+  color:#fff;text-align:left;
+  clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 45%,transparent);
+  transition:transform .14s ease,filter .14s ease,background .2s;
+}
+.nav button:nth-child(1){--c:var(--sm-red)}
+.nav button:nth-child(2){--c:var(--sm-green)}
+.nav button:nth-child(3){--c:var(--sm-blue)}
+.nav button:nth-child(4){--c:var(--sm-yellow)}
+.nav button:nth-child(5){--c:var(--sm-purple)}
+.nav button:before{ /* 大きな背景アイコン */
+  content:attr(data-ico);position:absolute;right:6px;top:-6px;font-size:46px;opacity:.16;
+  transform:rotate(-12deg);transition:transform .25s,opacity .25s;filter:grayscale(.2)
+}
+.nav .nav-ico{font-size:20px;line-height:1;margin-bottom:4px;filter:drop-shadow(0 2px 2px #0008)}
+.nav .nav-lbl{font-family:var(--sm-font-head);font-size:15px;line-height:1.15;letter-spacing:.03em;text-shadow:0 2px 0 #0009}
+.nav .nav-sub{font-family:var(--sm-font-num);font-size:11px;letter-spacing:.18em;opacity:.7;margin-top:2px}
+.nav button:hover:not(:disabled){background:linear-gradient(135deg,color-mix(in srgb,var(--c) 55%,#140f12) 0%,#1c1418 75%);border:0;transform:translateY(-2px)}
+.nav button:hover:before{transform:rotate(0) scale(1.08);opacity:.28}
+.nav button.active{
+  background:linear-gradient(135deg,var(--c) 0%,color-mix(in srgb,var(--c) 70%,#000) 100%);
+  color:#fff;border:0;box-shadow:inset 0 -4px 0 #0004,0 0 0 2px #fff inset;
+  transform:translateY(-2px);
+}
+.nav button.active .nav-lbl{text-shadow:0 2px 0 #0006}
+.nav button.active:before{opacity:.32;transform:rotate(0) scale(1.1)}
+.nav button.active:after{ /* キラッと走る光 */
+  content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#fff7 48%,transparent 62%);
+  transform:translateX(-120%);animation:smFlash .7s ease-out .05s 1 forwards
+}
+@keyframes smFlash{to{transform:translateX(120%)}}
+
+/* ---------- ページ切替の演出 ---------- */
+section:not(.hidden) > .grid > *{animation:smSlideIn .42s cubic-bezier(.2,.9,.25,1.15) both}
+section:not(.hidden) > .grid > *:nth-child(2){animation-delay:.05s}
+section:not(.hidden) > .grid > *:nth-child(3){animation-delay:.1s}
+section:not(.hidden) > .grid > *:nth-child(4){animation-delay:.15s}
+section:not(.hidden) > .grid > *:nth-child(5){animation-delay:.2s}
+@keyframes smSlideIn{from{opacity:0;transform:translateX(40px) skewX(-6deg)}to{opacity:1;transform:none}}
+
+/* ---------- カード ---------- */
+.card{
+  position:relative;border:0;border-radius:6px;
+  background:
+    linear-gradient(160deg,#ffffff0a,transparent 40%),
+    linear-gradient(180deg,#1a1216 0%,#120d11 100%);
+  box-shadow:0 0 0 1px #ff2a3a30,0 14px 34px #000a;
+  clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px));
+}
+.card:after{ /* 右上の角カット部分のアクセント */
+  content:"";position:absolute;right:0;top:0;width:16px;height:16px;
+  background:linear-gradient(225deg,var(--sm-red) 50%,transparent 50%);pointer-events:none
+}
+.title,.bracket-section-title{
+  font-family:var(--sm-font-head);font-weight:400;font-size:clamp(17px,2.1vw,21px);
+  color:#fff;letter-spacing:.04em;font-style:italic;
+}
+.card > .title{
+  display:inline-flex;align-items:center;gap:6px;margin:-2px 0 14px -4px;
+  padding:6px 22px 6px 14px;
+  background:linear-gradient(100deg,var(--sm-red) 0%,var(--sm-red2) 100%);
+  clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%);
+  text-shadow:0 2px 0 #5a0010;
+}
+.card > .title:before{content:"";width:6px;height:18px;margin:0 4px 0 0;vertical-align:0;
+  background:var(--sm-gold);border-radius:0;transform:skewX(-18deg);box-shadow:4px 0 0 #fff5}
+#registerPage .card > .title{background:linear-gradient(100deg,var(--sm-blue),#0b4fa8)}
+#mapsPage .card > .title{background:linear-gradient(100deg,var(--sm-green),#0d7a35)}
+#practicePage .card > .title{background:linear-gradient(100deg,#ffb000,#c46a00);color:#fff}
+#adminPage .card > .title{background:linear-gradient(100deg,var(--sm-purple),#5a23b8)}
+
+/* ---------- ボタン ---------- */
+button{border-radius:4px;font-weight:800;letter-spacing:.02em}
+button:active:not(:disabled){transform:scale(.95)}
+button.primary{
+  position:relative;overflow:hidden;
+  background:linear-gradient(180deg,#ff5a3c 0%,var(--sm-red) 45%,var(--sm-red2) 100%);
+  border:1px solid #ff8a6a;color:#fff;font-family:var(--sm-font-head);font-weight:400;
+  letter-spacing:.06em;text-shadow:0 2px 0 #6a0012;
+  box-shadow:0 4px 0 #5a0010,0 8px 22px #ff2a3a55;
+  clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);padding-left:20px;padding-right:20px;
+}
+button.primary:hover:not(:disabled){background:linear-gradient(180deg,#ff7a55 0%,#ff3b45 45%,#c8001f 100%);border-color:#ffc2a8}
+button.primary:not(:disabled):after{
+  content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;
+  background:linear-gradient(100deg,transparent,#ffffff55,transparent);transform:skewX(-20deg);
+  animation:smBtnShine 3.2s ease-in-out infinite
+}
+@keyframes smBtnShine{0%,70%{left:-60%}100%{left:130%}}
+button.good{background:linear-gradient(180deg,#38e07c,#14904a);border-color:#7df0ad;box-shadow:0 3px 0 #0a4f28}
+button.danger{background:linear-gradient(180deg,#ff5c6c,#a3122a);border-color:#ff9aa5;box-shadow:0 3px 0 #560612}
+button:disabled{filter:saturate(.3)}
+.field label{font-weight:800;color:#ffd9b8;font-size:13px;letter-spacing:.05em}
+input,select,textarea,.field input,.field select{border-radius:4px;border:1px solid #ff2a3a55;background:#0c080a}
+input:focus,select:focus{border-color:var(--sm-gold);box-shadow:0 0 0 3px #ffd23f33;outline:none}
+
+/* ---------- スコア（ダメージ%風） ---------- */
+.score,.final-score,.vs-score,.bracket-player .bs{
+  font-family:var(--sm-font-num);font-weight:400;font-style:italic;letter-spacing:.02em;
+}
+.score{font-size:34px;line-height:1;color:#fff;
+  -webkit-text-stroke:1.5px #3a0008;paint-order:stroke fill;
+  text-shadow:3px 3px 0 #b3001b,0 0 18px #ff3b2e66;transform:skewX(-8deg)}
+.tag,.turn{border-radius:3px;background:#2a0f14;border:1px solid #ff2a3a66;color:#ffd7b0;font-weight:800;transform:skewX(-8deg)}
+
+/* ---------- 試合カード ---------- */
+.match{position:relative;border:0;border-radius:4px;background:linear-gradient(135deg,#1d1418,#120d10);
+  box-shadow:0 0 0 1px #ffffff12,0 8px 20px #0007;overflow:hidden}
+.match:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#ffffff22}
+.match.playing{box-shadow:0 0 0 1px #ff2a3a,0 0 26px #ff2a3a44!important}
+.match.playing:before{background:linear-gradient(180deg,var(--sm-gold),var(--sm-red));animation:smGlow 1.4s ease-in-out infinite}
+.match.done:before{background:#55505a}
+.match-head b{font-family:var(--sm-font-head);font-weight:400;letter-spacing:.03em}
+.scoreline > div:first-child{font-weight:800;line-height:1.6}
+@keyframes smGlow{50%{filter:brightness(1.7)}}
+
+/* VS カード（現在プレイ中） */
+.vs-card{padding:14px 14px 12px}
+.vs-card .match-head b{font-size:17px;color:var(--sm-gold);text-shadow:0 2px 0 #5a0010}
+.vs-card .match-head b:before{content:"● LIVE  ";color:#ff4050;font-family:var(--sm-font-num);letter-spacing:.12em;animation:smLive 1s steps(2) infinite}
+@keyframes smLive{50%{opacity:.25}}
+.vs-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;margin:12px -4px 10px;gap:0}
+.vs-side{position:relative;display:flex;flex-direction:column;justify-content:center;min-height:92px;padding:10px 14px;overflow:hidden}
+.vs-side.p1{background:linear-gradient(100deg,#ff2a3a 0%,#8a0a1c 100%);clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,0 100%);text-align:left;padding-right:24px}
+.vs-side.p2{background:linear-gradient(260deg,#1f8bff 0%,#0b3d8a 100%);clip-path:polygon(16px 0,100% 0,100% 100%,0 100%);text-align:right;align-items:flex-end;padding-left:24px}
+.vs-side:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,#ffffff0d 0 2px,transparent 2px 9px);pointer-events:none}
+.vs-tag{font-family:var(--sm-font-num);font-size:13px;letter-spacing:.14em;opacity:.85}
+.vs-name{font-family:var(--sm-font-head);font-size:clamp(15px,2vw,20px);line-height:1.2;color:#fff;text-shadow:0 2px 0 #0006;word-break:break-all}
+.vs-score{font-size:46px;line-height:1;color:#fff;-webkit-text-stroke:2px #0008;paint-order:stroke fill;text-shadow:3px 3px 0 #0006;margin-top:2px}
+.vs-mid{position:relative;z-index:2;align-self:center;margin:0 -14px;
+  font-family:var(--sm-font-num);font-style:italic;font-size:40px;line-height:1;
+  color:var(--sm-gold);-webkit-text-stroke:2px #3a0008;paint-order:stroke fill;
+  text-shadow:0 0 18px #ffb02e,3px 3px 0 #3a0008;animation:smVs 1.6s ease-in-out infinite}
+@keyframes smVs{0%,100%{transform:scale(1) rotate(-6deg)}50%{transform:scale(1.14) rotate(-6deg)}}
+
+/* ---------- 参加者（ファイター名簿風） ---------- */
+.players{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.player{--pc:var(--sm-red);position:relative;border:0;border-radius:3px;padding:12px 12px 12px 16px;min-height:58px;
+  display:flex;align-items:center;
+  background:linear-gradient(120deg,color-mix(in srgb,var(--pc) 38%,#140f12) 0%,#141014 75%);
+  box-shadow:inset 4px 0 0 var(--pc),0 0 0 1px color-mix(in srgb,var(--pc) 40%,transparent);
+  clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%);
+  transition:transform .15s}
+.player:hover{transform:translateY(-2px) scale(1.02)}
+.players .player:nth-child(4n+2){--pc:var(--sm-blue)}
+.players .player:nth-child(4n+3){--pc:var(--sm-yellow)}
+.players .player:nth-child(4n+4){--pc:var(--sm-green)}
+.player b{font-family:var(--sm-font-head);font-weight:400;font-size:15px;letter-spacing:.02em;text-shadow:0 2px 0 #0008}
+.player:after{content:"";position:absolute;right:8px;bottom:-14px;width:56px;height:56px;border-radius:50%;
+  border:6px solid color-mix(in srgb,var(--pc) 35%,transparent);opacity:.6}
+
+/* ---------- トーナメント表 ---------- */
+.bracket-section-title{display:inline-flex;padding:4px 18px 4px 10px;background:#ffffff0c;
+  clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%);border-left:4px solid var(--sm-gold)}
+.bracket-stage h4{font-family:var(--sm-font-num);font-weight:400;letter-spacing:.12em;color:var(--sm-gold)!important;font-size:14px!important}
+.bracket-match{border-radius:3px!important;background:linear-gradient(135deg,#21171b,#140e11)!important;border:1px solid #ffffff1c!important}
+.bracket-match.waiting{border-color:#ffd23f66!important}
+.bracket-match.playing{border-color:var(--sm-red)!important;box-shadow:0 0 0 1px var(--sm-red),0 0 18px #ff2a3a66!important}
+.bracket-match.playing:before{content:"LIVE";position:absolute;right:6px;top:4px;font:400 9px/1 var(--sm-font-num);letter-spacing:.14em;
+  padding:2px 5px;background:var(--sm-red);color:#fff;border-radius:2px;animation:smLive 1s steps(2) infinite}
+.bracket-player.winner{color:var(--sm-gold)!important}
+.bracket-player.winner span:first-child:before{content:"▶ ";font-size:9px;color:var(--sm-red)}
+.bracket-player .bs{font-size:16px!important;color:#fff}
+.bracket-player.winner .bs{color:var(--sm-gold)}
+.bracket-final{border:1px solid var(--sm-gold)!important;box-shadow:0 0 0 1px #ffd23f88,0 0 26px #ffb02e55!important;
+  background:linear-gradient(135deg,#3a2408,#1a0f0a)!important}
+.bracket-connectors path{stroke:#ff5a3c88}
+
+/* ---------- ステージ選択 ---------- */
+.maps{gap:10px}
+.mapbtn{border:0;border-radius:3px;padding:0;box-shadow:0 0 0 2px #ffffff22;
+  clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);transition:transform .15s,box-shadow .15s}
+.mapbtn img{transition:transform .35s ease,filter .3s}
+.mapbtn:hover:not(:disabled) img{transform:scale(1.1)}
+.mapbtn:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 0 0 2px var(--sm-gold)}
+.mapbtn .mapname{font-family:var(--sm-font-head);font-weight:400;letter-spacing:.04em;font-size:14px;
+  background:linear-gradient(transparent,#000d 45%)!important}
+.mapbtn.selected{box-shadow:0 0 0 3px var(--sm-gold),0 0 26px #ffd23faa!important;animation:smPick .5s ease-out}
+.mapbtn.selected .mapname{color:var(--sm-gold)}
+.mapbtn.current{box-shadow:0 0 0 3px var(--sm-red)!important}
+.mapbtn.banned{opacity:.4}
+.mapbtn.banned:after{content:"✕";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font:400 64px/1 var(--sm-font-num);color:#ff2a3acc;text-shadow:0 0 10px #000;z-index:2}
+@keyframes smPick{0%{transform:scale(.9);filter:brightness(2)}100%{transform:none;filter:none}}
+.map-step{font-family:var(--sm-font-head);font-size:14px;color:#fff;padding:6px 12px;margin-bottom:8px;
+  background:linear-gradient(100deg,#ff2a3a55,transparent);border-left:4px solid var(--sm-red)}
+.picked-banner{border-radius:4px!important;border:0!important;
+  background:linear-gradient(135deg,#7a0a16,#1a0a0e)!important;box-shadow:0 0 0 2px var(--sm-gold),0 0 30px #ff2a3a55}
+.picked-banner strong{font-family:var(--sm-font-head);font-weight:400;color:#fff!important;letter-spacing:.05em;
+  text-shadow:0 3px 0 #b3001b,0 0 18px #ffd23f!important}
+.picked-stage-image{border:0!important;border-radius:3px;box-shadow:0 0 0 3px var(--sm-gold);
+  clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+
+/* ---------- モーダル ---------- */
+.modal-back{background:radial-gradient(ellipse at center,#3a000acc,#000e);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.modal{border:0;border-radius:4px;background:linear-gradient(160deg,#25141a,#100b0e);
+  box-shadow:0 0 0 2px #ff2a3a,0 30px 90px #000;animation:smModal .32s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes smModal{from{opacity:0;transform:scale(.85) skewX(-6deg)}to{opacity:1;transform:none}}
+.vote-card{border-radius:3px}
+.result-buttons button{min-height:58px;font-family:var(--sm-font-head);font-weight:400;font-size:16px}
+
+/* 試合終了 = GAME! */
+.final-result{position:relative;overflow:hidden!important;padding:30px 18px 26px!important;
+  background:linear-gradient(180deg,#2b0a10,#0d0709)!important;box-shadow:0 0 0 3px var(--sm-gold),0 0 80px #ff2a3a88!important}
+.final-result:before{content:"";position:absolute;left:50%;top:50%;width:260%;aspect-ratio:1;margin:-130% 0 0 -130%;
+  background:repeating-conic-gradient(#ffd23f22 0 8deg,transparent 8deg 20deg);animation:smSpin 14s linear infinite;pointer-events:none}
+.final-result > *{position:relative}
+.game-text{font-family:var(--sm-font-num);font-style:italic;font-size:clamp(70px,20vw,140px);line-height:.9;
+  color:#fff;-webkit-text-stroke:4px #b3001b;paint-order:stroke fill;
+  text-shadow:6px 6px 0 #3a0008,0 0 40px #ff3b2e;animation:smGame .55s cubic-bezier(.2,1.6,.4,1) both;letter-spacing:.02em}
+@keyframes smGame{0%{transform:scale(3.2) rotate(-8deg);opacity:0}60%{opacity:1}100%{transform:scale(1) rotate(-4deg)}}
+.final-result .title{background:none!important;clip-path:none!important;margin:10px 0 0!important;font-size:16px!important;color:#ffd9b8;text-shadow:none}
+.final-result .title:before{display:none}
+.final-winner{font-family:var(--sm-font-head);font-weight:400;color:var(--sm-gold)!important;margin:14px 0!important;
+  text-shadow:0 3px 0 #7a0a16,0 0 22px #ffb02e;animation:smWinner .6s .35s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes smWinner{from{opacity:0;transform:translateY(20px) scale(.8)}to{opacity:1;transform:none}}
+.final-score{color:#fff!important;-webkit-text-stroke:3px #3a0008;paint-order:stroke fill;text-shadow:5px 5px 0 #b3001b}
+
+/* ---------- お知らせ・その他 ---------- */
+.notice{border-radius:3px;border:0;border-left:4px solid var(--sm-gold);background:#2a1315}
+.success{border-left-color:var(--sm-green);background:#0f2a1c}
+.error{border-left-color:var(--sm-red);background:#3a0d14}
+.footer{font-family:var(--sm-font-num);letter-spacing:.2em;color:#8a6f73}
+
+/* ---------- ヒットエフェクト ---------- */
+.sm-hit{position:fixed;z-index:9999;pointer-events:none;width:0;height:0}
+.sm-hit:before,.sm-hit:after{content:"";position:absolute;left:-40px;top:-40px;width:80px;height:80px}
+.sm-hit:before{background:radial-gradient(circle,#fff 0 10%,#ffd23f 22%,#ff2a3a00 46%);
+  clip-path:polygon(50% 0,58% 38%,100% 50%,58% 62%,50% 100%,42% 62%,0 50%,42% 38%);animation:smHitStar .38s ease-out forwards}
+.sm-hit:after{border-radius:50%;border:3px solid #ffd23f;animation:smHitRing .38s ease-out forwards}
+@keyframes smHitStar{from{transform:scale(.2) rotate(0);opacity:1}to{transform:scale(1.25) rotate(25deg);opacity:0}}
+@keyframes smHitRing{from{transform:scale(.1);opacity:1}to{transform:scale(1);opacity:0}}
+
+/* ---------- READY? GO! スプラッシュ ---------- */
+#smIntro{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;cursor:pointer;
+  background:radial-gradient(ellipse at center,#3a000a 0%,#000 70%);animation:smIntroOut .35s ease-in 1.75s forwards;overflow:hidden}
+#smIntro:before{content:"";position:absolute;left:50%;top:50%;width:300vmax;height:300vmax;margin:-150vmax 0 0 -150vmax;
+  background:repeating-conic-gradient(#ff2a3a26 0 3deg,transparent 3deg 11deg);animation:smSpin 8s linear infinite}
+#smIntro:after{content:"";position:absolute;left:-10%;right:-10%;top:50%;height:120px;margin-top:-60px;
+  background:linear-gradient(90deg,transparent,#ff2a3a 20%,#ff9f1c 50%,#ff2a3a 80%,transparent);
+  transform:skewY(-6deg) scaleX(0);animation:smSlash .35s .05s cubic-bezier(.2,.9,.3,1) forwards;opacity:.85}
+#smIntro span{position:absolute;z-index:2;font-family:var(--sm-font-num);font-style:italic;color:#fff;
+  -webkit-text-stroke:4px #3a0008;paint-order:stroke fill;text-shadow:6px 6px 0 #3a0008,0 0 40px #ff8a1f;opacity:0}
+#smIntro .r{font-size:clamp(64px,16vw,150px);animation:smReady .9s .2s both}
+#smIntro .g{font-size:clamp(110px,28vw,260px);color:var(--sm-gold);animation:smGo .65s 1.05s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes smSlash{to{transform:skewY(-6deg) scaleX(1)}}
+@keyframes smReady{0%{opacity:0;transform:translateX(60vw) skewX(-12deg)}25%{opacity:1;transform:translateX(0) skewX(-12deg)}80%{opacity:1;transform:translateX(-3vw) skewX(-12deg)}100%{opacity:0;transform:translateX(-60vw) skewX(-12deg)}}
+@keyframes smGo{0%{opacity:0;transform:scale(3.5) rotate(-10deg)}100%{opacity:1;transform:scale(1) rotate(-6deg)}}
+@keyframes smIntroOut{to{opacity:0;visibility:hidden}}
+
+/* ---------- スマホ ---------- */
+@media(max-width:800px){
+  .top{padding:16px 14px 18px}
+  .brand-main{font-size:clamp(22px,7vw,30px)}
+  .nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;overflow:visible;padding:8px 0}
+  .nav button{min-height:62px;padding:8px 4px;align-items:center;justify-content:center;text-align:center;
+    clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+  .nav button:before{font-size:34px;right:-2px;top:-4px}
+  .nav .nav-ico{font-size:19px;margin-bottom:3px}
+  .nav .nav-lbl{font-size:10.5px;letter-spacing:0;white-space:nowrap}
+  .nav .nav-sub{display:none}
+  .vs-side{min-height:80px;padding:8px 10px}
+  .vs-side.p1{padding-right:20px}.vs-side.p2{padding-left:20px}
+  .vs-score{font-size:38px}
+  .vs-mid{font-size:32px;margin:0 -12px}
+  .card > .title{font-size:16px}
+  .players{grid-template-columns:repeat(2,1fr)}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation:none!important}
+  #smIntro,#smEmbers{display:none!important}
+}
+.modal.sm-still,.sm-still .mapbtn.selected{animation:none!important}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top"><div><div class="brand"><span class="smash-mark" aria-hidden="true"></span><span class="brand-words"><span class="brand-kicker">SUPER SMASH BROS. ULTIMATE</span><span class="brand-main">SMASH <em>TOURNAMENT</em></span></span></div><div id="eventSub" class="muted">リアルタイム大会管理</div></div><div class="row"><span id="authPill" class="pill">接続中…</span><span id="statusPill" class="pill">大会未開始</span></div></div>
-  <div class="nav"><button id="tabView" class="active">大会を見る</button><button id="tabMaps">マップピック</button><button id="tabRegister">参加登録</button><button id="tabPractice">練習試合</button><button id="tabAdmin">管理者</button></div>
+  <div class="nav"><button id="tabView" class="active" data-ico="🏆"><span class="nav-ico">🏆</span><span class="nav-lbl">大会を見る</span><span class="nav-sub">TOURNAMENT</span></button><button id="tabMaps" data-ico="🗺️"><span class="nav-ico">🗺️</span><span class="nav-lbl">マップピック</span><span class="nav-sub">STAGE SELECT</span></button><button id="tabRegister" data-ico="✍️"><span class="nav-ico">✍️</span><span class="nav-lbl">参加登録</span><span class="nav-sub">ENTRY</span></button><button id="tabPractice" data-ico="⚔️"><span class="nav-ico">⚔️</span><span class="nav-lbl">練習試合</span><span class="nav-sub">FREE BATTLE</span></button><button id="tabAdmin" data-ico="⚙️"><span class="nav-ico">⚙️</span><span class="nav-lbl">管理者</span><span class="nav-sub">OPTIONS</span></button></div>
 
   <section id="viewPage"><div class="grid">
     <div class="card half"><div class="title">大会状況</div><div id="overview" class="muted">読み込み中…</div></div>
@@ -362,7 +725,7 @@ let openMapUnsub=null;let finalResultTimer=null;
 function showFinalResult(m){
  stopOpenMapLive();if(finalResultTimer)clearTimeout(finalResultTimer);
  const score=`${Number(m.s1||0)} - ${Number(m.s2||0)}`;
- $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal final-result"><div class="title">🏆 対戦終了</div><div class="final-winner">${esc(playerName(m.winner,m.winnerName||'勝者'))} WIN!</div><div class="final-players">${esc(playerName(m.p1,m.p1Name))} vs ${esc(playerName(m.p2,m.p2Name))}</div><div class="final-score">${score}</div><div class="muted">5秒後に画面を閉じます</div></div></div>`;
+ $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal final-result"><div class="game-text">GAME!</div><div class="title">🏆 対戦終了</div><div class="final-winner">${esc(playerName(m.winner,m.winnerName||'勝者'))} WIN!</div><div class="final-players">${esc(playerName(m.p1,m.p1Name))} vs ${esc(playerName(m.p2,m.p2Name))}</div><div class="final-score">${score}</div><div class="muted">5秒後に画面を閉じます</div></div></div>`;
  finalResultTimer=setTimeout(()=>{if($('modalRoot').querySelector('.final-result'))$('modalRoot').innerHTML='';finalResultTimer=null;},5000);
 }
 
@@ -527,7 +890,7 @@ function renderBracket(){
 }
 function render(){
   $('eventSub').textContent=event.name||'Smash Tournament';$('statusPill').textContent=event.status==='started'?'大会進行中':'参加受付中';
-  const playing=matches.filter(m=>m.status==='playing'&&m.p1&&m.p2&&!m.hidden);$('playing').innerHTML=playing.length?playing.map(m=>`<div class="match playing"><div class="match-head"><b>台${m.table}</b><span class="tag">${esc(boFor(m))}</span></div><div class="scoreline"><div>${esc(playerName(m.p1))}<br>${esc(playerName(m.p2))}</div><div class="score">${m.s1} - ${m.s2}</div></div><div class="small muted">${m.mapState?.selected?`🗺️ ${esc(m.mapState.selected)}`:mapPhaseText(m)}</div><div class="row" style="margin-top:10px"><button data-open-map="${m.id}" class="primary">🗺️ マップピック</button><button data-open-vote="${m.id}" ${m.mapState?.selected?'':'disabled'}>${m.mapState?.selected?'🏆 勝敗投票':'マップ選択後に投票'}</button></div></div>`).join(''):'<div class="muted">現在プレイ中の試合はありません。</div>';
+  const playing=matches.filter(m=>m.status==='playing'&&m.p1&&m.p2&&!m.hidden);$('playing').innerHTML=playing.length?playing.map(m=>`<div class="match playing vs-card"><div class="match-head"><b>台${m.table}</b><span class="tag">${esc(stageName(m))} / ${esc(boFor(m))}</span></div><div class="vs-row"><div class="vs-side p1"><span class="vs-tag">P1</span><span class="vs-name">${esc(playerName(m.p1))}</span><span class="vs-score">${m.s1}</span></div><div class="vs-mid">VS</div><div class="vs-side p2"><span class="vs-tag">P2</span><span class="vs-name">${esc(playerName(m.p2))}</span><span class="vs-score">${m.s2}</span></div></div><div class="small muted">${m.mapState?.selected?`🗺️ ${esc(m.mapState.selected)}`:mapPhaseText(m)}</div><div class="row" style="margin-top:10px"><button data-open-map="${m.id}" class="primary">🗺️ マップピック</button><button data-open-vote="${m.id}" ${m.mapState?.selected?'':'disabled'}>${m.mapState?.selected?'🏆 勝敗投票':'マップ選択後に投票'}</button></div></div>`).join(''):'<div class="muted">現在プレイ中の試合はありません。</div>';
   $('overview').innerHTML=`<div class="row"><span class="pill">${event.status==='started'?'進行中':'受付中'}</span><span class="pill">参加者 ${players.length}人</span><span class="pill">台 ${Number(event.switches||1)}台</span><span class="pill">${event.tournamentMode==='final_only_bo5'?'決勝以外BO3・決勝BO5':'準決勝までBO3・準決勝からBO5'}</span></div><p class="muted">${event.status==='started'?'対戦可能になった試合を上から順番に台へ自動割り当てします。結果は両選手の投票一致で確定します。':'参加登録後、管理者が「大会開始」を押すと対戦表が生成されます。'}</p>`;
   $('playerList').innerHTML=players.length?players.map((p,i)=>`<div class="player"><b>${i+1}. ${esc(p.name)}</b></div>`).join(''):'<div class="muted">まだ参加者はいません。</div>';$('regPlayers').innerHTML=$('playerList').innerHTML;
   const mapPlaying=matches.filter(m=>m.status==='playing'&&m.p1&&m.p2&&!m.hidden);$('mapPageList').innerHTML=mapPlaying.length?mapPlaying.map(m=>`<div class="match playing"><div class="match-head"><b>台${m.table}：${esc(playerName(m.p1))} vs ${esc(playerName(m.p2))}</b><span class="tag">第${m.game||1}試合 / ${esc(boFor(m))}</span></div><div class="small muted" style="margin-top:6px">${esc(mapPhaseText(m))}</div><div class="row" style="margin-top:10px"><button data-open-map="${m.id}" class="primary">マップピックを開く</button>${m.mapState?.selected?`<span class="pill">選択：${esc(m.mapState.selected)}</span>`:''}</div></div>`).join(''):'<div class="muted">現在プレイ中の試合はありません。</div>';
@@ -733,5 +1096,40 @@ if(action==='vote')return practiceMutate(d=>{if(d.phase!=='playing'||!d.map?.sel
 // Records are filtered by expiration immediately; actual deletion requires Firestore TTL or scheduled cleanup.
 onSnapshot(practiceRef,snap=>{const now=Date.now();const rows=snap.docs.map(x=>({id:x.id,...x.data()})).filter(d=>d.phase==='done'&&d.keepRecord&&d.expiresAt>now).sort((a,b)=>(b.finishedAt||0)-(a.finishedAt||0));$('practiceHistory').innerHTML=rows.length?rows.map(d=>`<div class="match"><b>${practiceEsc(d.p1Name)} vs ${practiceEsc(d.p2Name)}</b> / BO${d.bo} / ${d.s1}-${d.s2}<div class="small muted">勝者：${practiceEsc((d.winner===1?d.p1Name:d.p2Name))}　${new Date(d.finishedAt).toLocaleString('ja-JP')}</div></div>`).join(''):'<div class="muted">記録はまだありません。</div>'});
 if(practiceId)practiceWatch(practiceId);
+</script>
+<div id="smEmbers" aria-hidden="true"></div>
+<script>
+(()=>{
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // READY? GO!（セッションごとに1回だけ）
+  try{
+    if(!reduce&&!sessionStorage.getItem('smIntroSeen')){
+      sessionStorage.setItem('smIntroSeen','1');
+      const el=document.createElement('div');el.id='smIntro';el.setAttribute('aria-hidden','true');
+      el.innerHTML='<span class="r">READY?</span><span class="g">GO!</span>';
+      document.body.appendChild(el);
+      const kill=()=>el.remove();el.addEventListener('click',kill);setTimeout(kill,2200);
+    }
+  }catch(e){}
+  // 火の粉
+  if(!reduce){
+    const box=document.getElementById('smEmbers');const n=innerWidth<700?9:16;
+    for(let i=0;i<n;i++){const e=document.createElement('i');
+      e.style.left=(Math.random()*100)+'%';e.style.animationDuration=(7+Math.random()*9)+'s';
+      e.style.animationDelay=(-Math.random()*14)+'s';e.style.setProperty('--dx',(Math.random()*120-60)+'px');
+      const s=2+Math.random()*4;e.style.width=e.style.height=s+'px';box.appendChild(e)}
+  }
+  // ボタンを押したときのヒットエフェクト
+  document.addEventListener('pointerdown',ev=>{
+    if(reduce)return;const b=ev.target.closest('button');if(!b||b.disabled)return;
+    const h=document.createElement('div');h.className='sm-hit';h.style.left=ev.clientX+'px';h.style.top=ev.clientY+'px';
+    document.body.appendChild(h);setTimeout(()=>h.remove(),420);
+  },{passive:true});
+  // モーダルがリアルタイム更新で描き直されるとき、登場アニメを繰り返さない
+  const root=document.getElementById('modalRoot');let had=false;
+  if(root)new MutationObserver(()=>{const m=root.querySelector('.modal');
+    if(m&&had&&!m.classList.contains('final-result'))m.classList.add('sm-still');had=!!m;
+  }).observe(root,{childList:true});
+})();
 </script>
 </body></html>
