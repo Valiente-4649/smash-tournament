@@ -99,7 +99,7 @@ button{background:#3a2b27;color:#fff1e4;border:1px solid #78503a;border-radius:9
   <section id="practicePage" class="hidden"><div class="grid"><div class="card"><div class="title">⚔️ 練習試合</div><p class="muted">本戦と独立して何試合でも同時進行できます。参加コードを相手に共有してください。</p><div class="row"><button id="practiceCreate" class="primary">練習試合を開始する</button><input id="practiceCode" placeholder="参加コード（4文字）" maxlength="4" style="max-width:180px"><button id="practiceJoin">試合に参加</button></div><div id="practiceMessage" class="muted" style="margin-top:10px"></div></div><div class="card"><div class="title">進行中の練習試合</div><div id="practiceActive" class="muted">試合を作成するか、参加コードを入力してください。</div></div><div class="card"><div class="title">練習試合の記録（5日間）</div><div id="practiceHistory" class="matches"></div></div></div></section>
   <section id="adminPage" class="hidden"><div class="grid">
     <div id="loginCard" class="card half"><div class="title">管理者ログイン</div><div class="field"><label>メールアドレス</label><input id="adminEmail" type="email" autocomplete="username"></div><div class="field"><label>パスワード</label><input id="adminPass" type="password" autocomplete="current-password"></div><button id="loginBtn" class="primary">ログイン</button><div id="loginMsg" class="muted" style="margin-top:8px"></div></div>
-    <div id="adminCard" class="card half hidden admin-panel"><div class="title">管理者パネル</div><div id="adminUser" class="notice success"></div><div class="field"><label>大会名</label><input id="eventNameInput" maxlength="60" value="Smash Tournament"></div><div class="field"><label>Switch / 対戦台数</label><input id="switchesInput" type="number" min="1" max="32" value="2"></div><div class="row"><button id="saveSettingsBtn">設定保存</button><button id="repairBtn" class="good">🔧 進行を修復</button><button id="startBtn" class="primary">大会開始</button><button id="rebuildBtn">大会表を再生成</button><button id="resetBtn" class="danger">大会リセット</button><button id="logoutBtn">ログアウト</button></div><div id="adminMsg" class="muted" style="margin-top:8px"></div></div>
+    <div id="adminCard" class="card half hidden admin-panel"><div class="title">管理者パネル</div><div id="adminUser" class="notice success"></div><div class="field"><label>大会名</label><input id="eventNameInput" maxlength="60" value="Smash Tournament"></div><div class="field"><label>Switch / 対戦台数</label><input id="switchesInput" type="number" min="1" max="32" value="2"></div><div class="field"><label>大会の対戦形式（大会開始後は変更できません）</label><select id="tournamentModeInput"><option value="standard">通常モード：準決勝からBO5（従来どおり）</option><option value="final_only_bo5">決勝以外すべてBO3（決勝のみBO5）</option></select><div class="small muted">大会開始時に選択した形式が、最後まで全試合に適用されます。</div></div><div class="row"><button id="saveSettingsBtn">設定保存</button><button id="repairBtn" class="good">🔧 進行を修復</button><button id="startBtn" class="primary">大会開始</button><button id="rebuildBtn">大会表を再生成</button><button id="resetBtn" class="danger">大会リセット</button><button id="logoutBtn">ログアウト</button></div><div id="adminMsg" class="muted" style="margin-top:8px"></div></div>
     <div id="moveMatchCard" class="card hidden"><div class="title">初戦の場所を移動</div><div class="notice">勝者側R1の対戦カードを、空いている「未定 vs 未定」の枠へ移動できます。選手・スコア・台・マップピック状態はそのまま移動します。実際に勝敗が確定した試合は移動できません。</div><div class="row" style="margin-top:10px"><select id="moveFrom" style="min-width:220px;background:#0b1224;border:1px solid var(--line);color:#fff;border-radius:10px;padding:10px"></select><span>→</span><select id="moveTo" style="min-width:220px;background:#0b1224;border:1px solid var(--line);color:#fff;border-radius:10px;padding:10px"></select><button id="moveMatchBtn" class="primary">この場所へ移動</button></div><div id="moveMatchMsg" class="muted" style="margin-top:8px"></div></div>
     <div id="fixMatchCard" class="card hidden"><div class="title">対戦カードを直接修正</div><div class="notice">全試合枠（未定・終了済み・GFを含む）を直接修正できます。「未定」も選択可能です。ここで指定した対戦は自動配線に上書きされず、その試合の勝者・敗者から先の勝者側／敗者側を再計算します。</div><div class="field"><label>修正する試合</label><select id="fixMatchSelect"></select></div><div class="row" style="margin-top:10px"><select id="fixP1"></select><span>vs</span><select id="fixP2"></select><button id="fixMatchBtn" class="primary">この2人に修正</button></div><div id="fixMatchMsg" class="muted" style="margin-top:8px"></div></div>
     <div id="adminMatchesCard" class="card hidden"><div class="title">試合結果・台管理</div><div id="adminMatches" class="matches"></div></div>
@@ -129,7 +129,7 @@ function setPage(id){['viewPage','mapsPage','registerPage','practicePage','admin
 $('tabView').onclick=()=>setPage('viewPage');$('tabMaps').onclick=()=>setPage('mapsPage');$('tabRegister').onclick=()=>setPage('registerPage');$('tabAdmin').onclick=()=>setPage('adminPage');$('tabPractice').onclick=()=>setPage('practicePage');
 function rounds(n){return Math.ceil(Math.log2(Math.max(2,n)))}
 function labelRound(r,total){if(r===total)return '決勝';if(r===total-1)return '準決勝';if(r===total-2)return '準々決勝';return `WB R${r}`}
-function boFor(m){if(m.bracket==='GF')return 'BO5';return m.round>=m.wbTotal-1?'BO5':'BO3'}
+function boFor(m){const mode=m.tournamentMode||event.tournamentMode||'standard';if(m.bracket==='GF')return 'BO5';if(mode==='final_only_bo5')return 'BO3';return m.round>=m.wbTotal-1?'BO5':'BO3'}
 function requiredWins(m){return boFor(m)==='BO5'?3:2}
 function player(id){return players.find(p=>p.id===id)}
 function playerName(id,fallback='未定'){return player(id)?.name || fallback}
@@ -141,7 +141,7 @@ function chooseActingPlayer(m,nextAction=''){const ids=eligibleActingPlayers(m);
 function normalizePlayers(ps){let n=1;while(n<ps.length)n*=2;return n}
 
 // 正しいダブルエリミネーションの配線。LBは2R-2ラウンドで、余分な「未定vs未定」を作らない。
-function makeBracket(ps){
+function makeBracket(ps,tournamentMode='standard'){
   const N=normalizePlayers(ps),R=Math.log2(N),slots=Array(N).fill(null),out=[];
   // 先に初戦で戦う人数を確定し、各山へ均等に分配する。
   // N=16, 9人なら初戦は1カードのみ。残りは7人がBYE。
@@ -159,7 +159,7 @@ function makeBracket(ps){
   for(let k=0;k<cardCount;k++)slots[positions[k]*2]=ps[k]||null;
   for(let k=0;k<pairs;k++)slots[positions[k]*2+1]=ps[cardCount+k]||null;
   const base=(id)=>({
-    id,bracket:'',round:0,index:0,wbTotal:R,
+    id,bracket:'',round:0,index:0,wbTotal:R,tournamentMode,
     p1:null,p2:null,p1Uid:null,p2Uid:null,p1Name:null,p2Name:null,
     s1:0,s2:0,status:'pending',table:null,winner:null,loser:null,
     source1:null,source2:null,game:1,mapState:null,mapHistory:[],votes:{},hidden:false
@@ -528,7 +528,7 @@ function renderBracket(){
 function render(){
   $('eventSub').textContent=event.name||'Smash Tournament';$('statusPill').textContent=event.status==='started'?'大会進行中':'参加受付中';
   const playing=matches.filter(m=>m.status==='playing'&&m.p1&&m.p2&&!m.hidden);$('playing').innerHTML=playing.length?playing.map(m=>`<div class="match playing"><div class="match-head"><b>台${m.table}</b><span class="tag">${esc(boFor(m))}</span></div><div class="scoreline"><div>${esc(playerName(m.p1))}<br>${esc(playerName(m.p2))}</div><div class="score">${m.s1} - ${m.s2}</div></div><div class="small muted">${m.mapState?.selected?`🗺️ ${esc(m.mapState.selected)}`:mapPhaseText(m)}</div><div class="row" style="margin-top:10px"><button data-open-map="${m.id}" class="primary">🗺️ マップピック</button><button data-open-vote="${m.id}" ${m.mapState?.selected?'':'disabled'}>${m.mapState?.selected?'🏆 勝敗投票':'マップ選択後に投票'}</button></div></div>`).join(''):'<div class="muted">現在プレイ中の試合はありません。</div>';
-  $('overview').innerHTML=`<div class="row"><span class="pill">${event.status==='started'?'進行中':'受付中'}</span><span class="pill">参加者 ${players.length}人</span><span class="pill">台 ${Number(event.switches||1)}台</span><span class="pill">準決勝までBO3</span><span class="pill">準決勝からBO5</span></div><p class="muted">${event.status==='started'?'対戦可能になった試合を上から順番に台へ自動割り当てします。結果は両選手の投票一致で確定します。':'参加登録後、管理者が「大会開始」を押すと対戦表が生成されます。'}</p>`;
+  $('overview').innerHTML=`<div class="row"><span class="pill">${event.status==='started'?'進行中':'受付中'}</span><span class="pill">参加者 ${players.length}人</span><span class="pill">台 ${Number(event.switches||1)}台</span><span class="pill">${event.tournamentMode==='final_only_bo5'?'決勝以外BO3・決勝BO5':'準決勝までBO3・準決勝からBO5'}</span></div><p class="muted">${event.status==='started'?'対戦可能になった試合を上から順番に台へ自動割り当てします。結果は両選手の投票一致で確定します。':'参加登録後、管理者が「大会開始」を押すと対戦表が生成されます。'}</p>`;
   $('playerList').innerHTML=players.length?players.map((p,i)=>`<div class="player"><b>${i+1}. ${esc(p.name)}</b></div>`).join(''):'<div class="muted">まだ参加者はいません。</div>';$('regPlayers').innerHTML=$('playerList').innerHTML;
   const mapPlaying=matches.filter(m=>m.status==='playing'&&m.p1&&m.p2&&!m.hidden);$('mapPageList').innerHTML=mapPlaying.length?mapPlaying.map(m=>`<div class="match playing"><div class="match-head"><b>台${m.table}：${esc(playerName(m.p1))} vs ${esc(playerName(m.p2))}</b><span class="tag">第${m.game||1}試合 / ${esc(boFor(m))}</span></div><div class="small muted" style="margin-top:6px">${esc(mapPhaseText(m))}</div><div class="row" style="margin-top:10px"><button data-open-map="${m.id}" class="primary">マップピックを開く</button>${m.mapState?.selected?`<span class="pill">選択：${esc(m.mapState.selected)}</span>`:''}</div></div>`).join(''):'<div class="muted">現在プレイ中の試合はありません。</div>';
   const sorted=[...matches].filter(m=>!m.hidden).sort((a,b)=>matchOrder(a)-matchOrder(b));$('matchList').innerHTML=sorted.length?sorted.map(m=>matchHTML(m,false)).join(''):'<div class="muted">大会開始後に試合が表示されます。</div>';
@@ -544,7 +544,7 @@ function render(){
     const popts='<option value="">未定</option>'+players.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join(''); if($('fixP1'))$('fixP1').innerHTML=popts;if($('fixP2'))$('fixP2').innerHTML=popts;
     if($('fixMatchBtn'))$('fixMatchBtn').disabled=!fixable.length;
   }
-  renderBracket();$('eventNameInput').value=event.name||'';$('switchesInput').value=event.switches||2;
+  renderBracket();$('eventNameInput').value=event.name||'';$('switchesInput').value=event.switches||2;if(event.status==='started'){$('tournamentModeInput').value=event.tournamentMode||'standard';$('tournamentModeInput').disabled=true}else{$('tournamentModeInput').disabled=false;}
   const regBtn=$('registerBtn');if(event.status==='started'){ $('regNotice').textContent='大会は開始済みのため参加登録できません。';regBtn.disabled=true;regBtn.textContent='参加受付終了';}else if(admin()){ $('regNotice').textContent='管理者としてログイン中です。参加登録する場合は管理者からログアウトしてください。';regBtn.disabled=true;regBtn.textContent='管理者ログイン中';}else if(!currentUser){$('regNotice').textContent='参加者用の匿名ログインを準備中です…';regBtn.disabled=true;regBtn.textContent='認証中…';}else{$('regNotice').textContent='匿名ログイン済み。名前を入力して登録できます。';regBtn.disabled=false;regBtn.textContent='この名前で参加登録';}
 }
 
@@ -556,7 +556,7 @@ $('loginBtn').onclick=async()=>{try{await signInWithEmailAndPassword(auth,$('adm
 $('logoutBtn').onclick=()=>signOut(auth).then(()=>bootstrapAnon());
 $('saveSettingsBtn').onclick=async()=>{if(!admin())return;const name=$('eventNameInput').value.trim()||'Smash Tournament',sw=Math.max(1,Math.min(32,Number($('switchesInput').value)||1));await setDoc(eventRef,{name,switches:sw,status:event.status||'registration'},{merge:true});$('adminMsg').textContent='設定を保存しました。';setTimeout(reconcileAndAssign,100)};
 $('repairBtn').onclick=async()=>{if(!admin())return;$('adminMsg').textContent='進行データを点検・修復中…';await reconcileAndAssign();setTimeout(reconcileAndAssign,250);setTimeout(()=>{$('adminMsg').textContent='勝者側・敗者側・BYE・手動指定を含めて進行データを再計算しました。';},500)};
-$('startBtn').onclick=async()=>{if(confirm(`参加者${players.length}人で大会を開始します。開始後は参加登録できません。よろしいですか？`))await startTournament()};
+$('startBtn').onclick=async()=>{const mode=$('tournamentModeInput').value;if(confirm(`参加者${players.length}人で大会を開始します。\n対戦形式：${mode==='final_only_bo5'?'決勝以外すべてBO3・決勝のみBO5':'従来どおり準決勝からBO5'}\n開始後は対戦形式を変更できません。よろしいですか？`))await startTournament(mode)};
 $('rebuildBtn').onclick=async()=>await rebuildTournament();
 async function moveFirstRoundMatch(){
   if(!admin())return;
@@ -622,7 +622,7 @@ async function forceFixMatch(){
 }
 $('fixMatchBtn').onclick=forceFixMatch;
 $('resetBtn').onclick=async()=>{if(!admin())return;if(!confirm('大会をリセットして、試合データと参加者名簿をすべて削除し、再び参加受付に戻します。よろしいですか？'))return;try{await deleteAllMatches();await deleteAllPlayers();await setDoc(eventRef,{status:'registration',startedAt:null,playerCount:0},{merge:true});$('adminMsg').textContent='大会をリセットしました。試合データと参加者名簿を削除しました。';}catch(e){console.error(e);$('adminMsg').textContent='リセットに失敗しました: '+e.message;}};
-async function buildTournamentFromCurrentRoster(label='大会を開始しました！'){
+async function buildTournamentFromCurrentRoster(label='大会を開始しました！',tournamentMode=event.tournamentMode||'standard'){
   const snap=await getDocs(playersRef);
   const roster=snap.docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.name&&p.uid);
   if(roster.length<2)throw new Error(`参加者が2人以上必要です。（現在 ${roster.length}人）`);
@@ -634,24 +634,25 @@ async function buildTournamentFromCurrentRoster(label='大会を開始しまし�
     [roster[i],roster[j]]=[roster[j],roster[i]];
   }
   players=roster;
-  const built=makeBracket(roster);
+  const built=makeBracket(roster,tournamentMode);
   await deleteAllMatches();
   const batch=writeBatch(db);
   built.forEach(m=>batch.set(doc(matchesRef,m.id),m));
-  batch.set(eventRef,{status:'started',startedAt:event.startedAt||serverTimestamp(),playerCount:roster.length},{merge:true});
+  batch.set(eventRef,{status:'started',startedAt:event.startedAt||serverTimestamp(),playerCount:roster.length,tournamentMode},{merge:true});
   await batch.commit();
-  matches=built; event={...event,status:'started',playerCount:roster.length}; render();
+  matches=built; event={...event,status:'started',playerCount:roster.length,tournamentMode}; render();
   $('adminMsg').textContent=`${label} ${roster.length}人の名簿を反映しました。`;
   setTimeout(reconcileAndAssign,250);
 }
-async function startTournament(){
+async function startTournament(tournamentMode='standard'){
   if(!admin()||event.status==='started')return;
-  try{await buildTournamentFromCurrentRoster('大会を開始しました！')}catch(e){console.error(e);$('adminMsg').textContent='大会開始に失敗しました: '+(e.message||e)}
+  if(!['standard','final_only_bo5'].includes(tournamentMode))tournamentMode='standard';
+  try{await buildTournamentFromCurrentRoster('大会を開始しました！',tournamentMode)}catch(e){console.error(e);$('adminMsg').textContent='大会開始に失敗しました: '+(e.message||e)}
 }
 async function rebuildTournament(){
   if(!admin()||event.status!=='started')return;
   if(!confirm('現在の参加者名簿をそのまま使って、トーナメント表と試合データを再生成します。進行中の試合結果は消えます。よろしいですか？'))return;
-  try{await buildTournamentFromCurrentRoster('大会表を再生成しました！')}catch(e){console.error(e);$('adminMsg').textContent='再生成に失敗しました: '+(e.message||e)}
+  try{await buildTournamentFromCurrentRoster('大会表を再生成しました！',event.tournamentMode||'standard')}catch(e){console.error(e);$('adminMsg').textContent='再生成に失敗しました: '+(e.message||e)}
 }
 async function deleteAllMatches(){const snap=await getDocs(matchesRef);const b=writeBatch(db);snap.forEach(d=>b.delete(d.ref));await b.commit()}
 async function deleteAllPlayers(){const snap=await getDocs(playersRef);if(snap.empty)return;let batch=writeBatch(db),count=0;for(const d of snap.docs){batch.delete(d.ref);count++;if(count===450){await batch.commit();batch=writeBatch(db);count=0}}if(count)await batch.commit()}
