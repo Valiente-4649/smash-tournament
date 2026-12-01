@@ -397,21 +397,26 @@ input:focus,select:focus{border-color:var(--sm-gold);box-shadow:0 0 0 3px #ffd23
 @keyframes smHitStar{from{transform:scale(.2) rotate(0);opacity:1}to{transform:scale(1.25) rotate(25deg);opacity:0}}
 @keyframes smHitRing{from{transform:scale(.1);opacity:1}to{transform:scale(1);opacity:0}}
 
-/* ---------- READY? GO! スプラッシュ ---------- */
-#smIntro{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;cursor:pointer;
-  background:radial-gradient(ellipse at center,#3a000a 0%,#000 70%);animation:smIntroOut .35s ease-in 1.75s forwards;overflow:hidden}
-#smIntro:before{content:"";position:absolute;left:50%;top:50%;width:300vmax;height:300vmax;margin:-150vmax 0 0 -150vmax;
-  background:repeating-conic-gradient(#ff2a3a26 0 3deg,transparent 3deg 11deg);animation:smSpin 8s linear infinite}
-#smIntro:after{content:"";position:absolute;left:-10%;right:-10%;top:50%;height:120px;margin-top:-60px;
-  background:linear-gradient(90deg,transparent,#ff2a3a 20%,#ff9f1c 50%,#ff2a3a 80%,transparent);
-  transform:skewY(-6deg) scaleX(0);animation:smSlash .35s .05s cubic-bezier(.2,.9,.3,1) forwards;opacity:.85}
-#smIntro span{position:absolute;z-index:2;font-family:var(--sm-font-num);font-style:italic;color:#fff;
-  -webkit-text-stroke:4px #3a0008;paint-order:stroke fill;text-shadow:6px 6px 0 #3a0008,0 0 40px #ff8a1f;opacity:0}
-#smIntro .r{font-size:clamp(64px,16vw,150px);animation:smReady .9s .2s both}
-#smIntro .g{font-size:clamp(110px,28vw,260px);color:var(--sm-gold);animation:smGo .65s 1.05s cubic-bezier(.2,1.6,.4,1) both}
-@keyframes smSlash{to{transform:skewY(-6deg) scaleX(1)}}
-@keyframes smReady{0%{opacity:0;transform:translateX(60vw) skewX(-12deg)}25%{opacity:1;transform:translateX(0) skewX(-12deg)}80%{opacity:1;transform:translateX(-3vw) skewX(-12deg)}100%{opacity:0;transform:translateX(-60vw) skewX(-12deg)}}
-@keyframes smGo{0%{opacity:0;transform:scale(3.5) rotate(-10deg)}100%{opacity:1;transform:scale(1) rotate(-6deg)}}
+/* ---------- オープニング（タイトル演出） ---------- */
+#smIntro{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  cursor:pointer;background:#000;overflow:hidden;animation:smIntroOut .45s ease-in 1.55s forwards}
+#smIntro .beam{position:absolute;left:-20%;right:-20%;top:50%;height:2px;margin-top:-1px;
+  background:linear-gradient(90deg,transparent,#ff3b2e 25%,#fff 50%,#ff9f1c 75%,transparent);
+  box-shadow:0 0 18px 4px #ff6a2e,0 0 60px 12px #ff2a3a66;transform:rotate(-8deg) scaleX(0);
+  animation:smBeam .5s cubic-bezier(.7,0,.2,1) forwards,smBeamOpen .5s .5s cubic-bezier(.3,0,.2,1) forwards}
+#smIntro .glow{position:absolute;inset:0;background:radial-gradient(ellipse 60% 40% at 50% 50%,#ff2a3a55,transparent 70%);opacity:0;animation:smFade .6s .55s forwards}
+#smIntro .k,#smIntro .t{position:relative;z-index:2;opacity:0;text-align:center}
+#smIntro .k{font:800 clamp(9px,2.2vw,12px)/1 system-ui,sans-serif;letter-spacing:.5em;color:#ffd23f;padding-left:.5em;animation:smK .6s .7s ease-out forwards}
+#smIntro .t{font-family:var(--sm-font-head);font-style:italic;font-size:clamp(30px,8vw,72px);line-height:1;color:#fff;
+  letter-spacing:.04em;text-shadow:0 0 24px #ff3b2e,0 3px 0 #7a0a16;animation:smT .55s .6s cubic-bezier(.2,.9,.3,1) forwards}
+#smIntro .t em{font-style:inherit;color:#ffd23f}
+#smIntro .flash{position:absolute;inset:0;background:#fff;opacity:0;animation:smFlashW .5s 1.35s ease-out forwards;z-index:3}
+@keyframes smBeam{to{transform:rotate(-8deg) scaleX(1)}}
+@keyframes smBeamOpen{to{transform:rotate(-8deg) scaleX(1) scaleY(60);opacity:0}}
+@keyframes smFade{to{opacity:1}}
+@keyframes smT{from{opacity:0;letter-spacing:.5em;filter:blur(8px)}to{opacity:1;letter-spacing:.04em;filter:blur(0)}}
+@keyframes smK{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes smFlashW{0%{opacity:0}25%{opacity:.85}100%{opacity:0}}
 @keyframes smIntroOut{to{opacity:0;visibility:hidden}}
 
 /* ---------- スマホ ---------- */
@@ -1106,9 +1111,9 @@ if(practiceId)practiceWatch(practiceId);
     if(!reduce&&!sessionStorage.getItem('smIntroSeen')){
       sessionStorage.setItem('smIntroSeen','1');
       const el=document.createElement('div');el.id='smIntro';el.setAttribute('aria-hidden','true');
-      el.innerHTML='<span class="r">READY?</span><span class="g">GO!</span>';
+      el.innerHTML='<div class="glow"></div><div class="beam"></div><div class="k">SUPER SMASH BROS. ULTIMATE</div><div class="t">SMASH <em>TOURNAMENT</em></div><div class="flash"></div>';
       document.body.appendChild(el);
-      const kill=()=>el.remove();el.addEventListener('click',kill);setTimeout(kill,2200);
+      const kill=()=>el.remove();el.addEventListener('click',kill);setTimeout(kill,2100);
     }
   }catch(e){}
   // 火の粉
