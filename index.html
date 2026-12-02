@@ -974,7 +974,7 @@ function render(){
     const popts='<option value="">未定</option>'+players.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join(''); if($('fixP1'))$('fixP1').innerHTML=popts;if($('fixP2'))$('fixP2').innerHTML=popts;
     if($('fixMatchBtn'))$('fixMatchBtn').disabled=!fixable.length;
   }
-  renderBracket();$('eventNameInput').value=event.name||'';$('switchesInput').value=event.switches||2;if(event.status==='started'){$('tournamentModeInput').value=event.tournamentMode||'standard';$('tournamentModeInput').disabled=true}else{$('tournamentModeInput').disabled=false;}
+  renderBracket();syncSettingInput('eventNameInput',event.name||'');syncSettingInput('switchesInput',event.switches||2);if(event.status==='started'){$('tournamentModeInput').value=event.tournamentMode||'standard';$('tournamentModeInput').disabled=true}else{$('tournamentModeInput').disabled=false;}
   const regBtn=$('registerBtn');if(event.status==='started'){ $('regNotice').textContent='大会は開始済みのため参加登録できません。';regBtn.disabled=true;regBtn.textContent='参加受付終了';}else if(admin()){ $('regNotice').textContent='管理者としてログイン中です。参加登録する場合は管理者からログアウトしてください。';regBtn.disabled=true;regBtn.textContent='管理者ログイン中';}else if(!currentUser){$('regNotice').textContent='参加者用の匿名ログインを準備中です…';regBtn.disabled=true;regBtn.textContent='認証中…';}else{$('regNotice').textContent='匿名ログイン済み。名前を入力して登録できます。';regBtn.disabled=false;regBtn.textContent='この名前で参加登録';}
 }
 
@@ -990,7 +990,7 @@ function listenerError(name){return err=>{console.warn('listener error',name,err
 function scheduleResubscribe(ms){if(resubTimer)return;resubTimer=setTimeout(()=>{resubTimer=null;resubscribe('retry')},ms)}
 function resubscribe(reason){subscribe();const root=$('modalRoot').querySelector('.modal-back[data-live-map-match]');if(root)refreshOpenMapModal()}
 function subscribe(){unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];
-  unsubs.push(onSnapshot(eventRef,{includeMetadataChanges:true},s=>{if(!s.metadata.fromCache)markServerSync();else if(!navigator.onLine)setSync('offline');event=s.exists()?{...event,...s.data()}:{...event};render()},listenerError('event')));
+  unsubs.push(onSnapshot(eventRef,{includeMetadataChanges:true},s=>{if(!s.metadata.fromCache)markServerSync();else if(!navigator.onLine)setSync('offline');const nextEv=s.exists()?{...event,...s.data()}:{...event};if(stableStr(nextEv)===stableStr(event)&&s.docChanges===undefined&&s.metadata.hasPendingWrites===false&&window.__evRendered)return;window.__evRendered=true;event=nextEv;render()},listenerError('event')));
   unsubs.push(onSnapshot(query(playersRef,orderBy('createdAt','asc')),s=>{players=s.docs.map(d=>({id:d.id,...d.data()}));render()},listenerError('players')));
   unsubs.push(onSnapshot(matchesRef,{includeMetadataChanges:true},s=>{
     if(!s.metadata.fromCache)markServerSync();else if(!navigator.onLine)setSync('offline');
@@ -1037,7 +1037,11 @@ document.addEventListener('click',e=>{if(e.target.closest('#syncPill')){setSync(
 $('registerBtn').onclick=async()=>{const btn=$('registerBtn'),notice=$('regError');notice.classList.add('hidden');const name=$('nameInput').value.trim();if(!name){notice.textContent='プレイヤー名を入力してください。';notice.classList.remove('hidden');return}if(event.status==='started'){notice.textContent='大会はすでに開始されています。';notice.classList.remove('hidden');return}if(admin()){notice.textContent='管理者ログイン中は参加登録できません。';notice.classList.remove('hidden');return}btn.disabled=true;btn.textContent='登録中…';try{await authReady;if(!currentUser)await signInAnonymously(auth);if(!currentUser)throw Error(authError||'匿名ログインを確認できませんでした。');await addDoc(playersRef,{uid:currentUser.uid,name,createdAt:serverTimestamp()});$('nameInput').value='';$('regNotice').textContent=`「${name}」で参加登録しました！続けて別の参加者も登録できます。`;notice.textContent='登録完了！';notice.classList.remove('hidden')}catch(e){notice.textContent=`登録に失敗しました。${e.code?` (${e.code})`:''} ${e.message||''}`;notice.classList.remove('hidden')}finally{render()}};
 $('loginBtn').onclick=async()=>{try{await signInWithEmailAndPassword(auth,$('adminEmail').value.trim(),$('adminPass').value);$('loginMsg').textContent='ログインしました。'}catch(e){$('loginMsg').textContent='ログイン失敗: '+e.message}};
 $('logoutBtn').onclick=()=>signOut(auth).then(()=>bootstrapAnon());
-$('saveSettingsBtn').onclick=async()=>{if(!admin())return;const name=$('eventNameInput').value.trim()||'Smash Tournament',sw=Math.max(1,Math.min(32,Number($('switchesInput').value)||1));await setDoc(eventRef,{name,switches:sw,status:event.status||'registration'},{merge:true});$('adminMsg').textContent='設定を保存しました。';setTimeout(reconcileAndAssign,100)};
+// 管理者の設定欄：入力中や保存前の値を、画面の自動更新で上書きしない
+function syncSettingInput(id,val){const el=$(id);if(!el)return;if(el.dataset.dirty==='1'||document.activeElement===el)return;el.value=val}
+for(const id of ['eventNameInput','switchesInput'])$(id).addEventListener('input',()=>{$(id).dataset.dirty='1'});
+function clearSettingDirty(){for(const id of ['eventNameInput','switchesInput'])delete $(id).dataset.dirty}
+$('saveSettingsBtn').onclick=async()=>{if(!admin())return;const name=$('eventNameInput').value.trim()||'Smash Tournament',sw=Math.max(1,Math.min(32,Number($('switchesInput').value)||1));await setDoc(eventRef,{name,switches:sw,status:event.status||'registration'},{merge:true});clearSettingDirty();$('adminMsg').textContent='設定を保存しました。';setTimeout(reconcileAndAssign,100)};
 $('repairBtn').onclick=async()=>{if(!admin())return;$('adminMsg').textContent='進行データを点検・修復中…';await reconcileAndAssign(true);setTimeout(()=>reconcileAndAssign(true),250);setTimeout(()=>{$('adminMsg').textContent='勝者側・敗者側・BYE・手動指定を含めて進行データを再計算しました。';},500)};
 $('startBtn').onclick=async()=>{const mode=$('tournamentModeInput').value;if(confirm(`参加者${players.length}人で大会を開始します。\n対戦形式：${mode==='final_only_bo5'?'決勝以外すべてBO3・決勝のみBO5':'従来どおり準決勝からBO5'}\n開始後は対戦形式を変更できません。よろしいですか？`))await startTournament(mode)};
 $('rebuildBtn').onclick=async()=>await rebuildTournament();
@@ -1150,7 +1154,7 @@ function switchTournament(id){
   try{const u=new URL(location.href);u.searchParams.set('t',TOURNAMENTS.find(t=>t.id===id).key);history.replaceState(null,'',u)}catch(e){}
   eventRef=doc(db,'events',id);playersRef=collection(eventRef,'players');matchesRef=collection(eventRef,'matches');
   stopOpenMapLive();$('modalRoot').innerHTML='';sessionStorage.removeItem('actingPlayerId');
-  event={status:'registration',name:'Smash Tournament',switches:2};players=[];matches=[];reconcileCooldownUntil=0;
+  event={status:'registration',name:'Smash Tournament',switches:2};players=[];matches=[];reconcileCooldownUntil=0;clearSettingDirty();
   renderTournamentSwitch();setSync('connecting');subscribe();render();
   window.scrollTo({top:0,behavior:'smooth'});
 }
