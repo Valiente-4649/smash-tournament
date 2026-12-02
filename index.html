@@ -426,6 +426,22 @@ input:focus,select:focus{border-color:var(--sm-gold);box-shadow:0 0 0 3px #ffd23
 #syncPill[data-state="offline"]{color:#ff8a95;border-color:#ff2a3a;animation:smLive 1s steps(2) infinite}
 .mapbtn.sending{filter:brightness(1.6);pointer-events:none}
 
+/* ---------- 大会セレクター ---------- */
+.tour-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 0}
+.tour-btn{--c:var(--sm-red);position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:0;
+  padding:9px 18px 9px 14px;border:0;border-radius:3px;text-align:left;color:#fff;overflow:hidden;
+  background:linear-gradient(120deg,color-mix(in srgb,var(--c) 22%,#130e11),#130e11 80%);
+  box-shadow:inset 4px 0 0 var(--c),0 0 0 1px color-mix(in srgb,var(--c) 40%,transparent);
+  clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%);opacity:.72;transition:opacity .15s,transform .15s}
+.tour-btn+.tour-btn{--c:var(--sm-blue)}
+.tour-btn:hover:not(:disabled){opacity:1;background:linear-gradient(120deg,color-mix(in srgb,var(--c) 32%,#130e11),#130e11 80%);border:0}
+.tour-btn.active{opacity:1;background:linear-gradient(120deg,var(--c),color-mix(in srgb,var(--c) 55%,#000));box-shadow:inset 0 0 0 2px #fff}
+.tour-no{font-family:var(--sm-font-num);font-size:12px;letter-spacing:.16em;opacity:.85}
+.tour-name{font-family:var(--sm-font-head);font-size:15px;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tour-st{font-size:11px;font-weight:800;opacity:.9}
+.tour-btn[data-st="live"] .tour-st{color:#7df0ad}.tour-btn.active[data-st="live"] .tour-st{color:#fff}
+.tour-btn[data-st="none"] .tour-st{opacity:.6}
+
 /* ---------- スマホ ---------- */
 @media(max-width:800px){
   .top{padding:16px 14px 18px}
@@ -454,6 +470,7 @@ input:focus,select:focus{border-color:var(--sm-gold);box-shadow:0 0 0 3px #ffd23
 <body>
 <div class="wrap">
   <div class="top"><div><div class="brand"><span class="smash-mark" aria-hidden="true"></span><span class="brand-words"><span class="brand-kicker">SUPER SMASH BROS. ULTIMATE</span><span class="brand-main">SMASH <em>TOURNAMENT</em></span></span></div><div id="eventSub" class="muted">リアルタイム大会管理</div></div><div class="row"><span id="authPill" class="pill">接続中…</span><span id="statusPill" class="pill">大会未開始</span><button id="syncPill" class="pill" type="button" data-state="connecting" title="タップで再同期">● 接続中…</button></div></div>
+  <div id="tourSwitch" class="tour-switch"></div>
   <div class="nav"><button id="tabView" class="active" data-ico="🏆"><span class="nav-ico">🏆</span><span class="nav-lbl">大会を見る</span><span class="nav-sub">TOURNAMENT</span></button><button id="tabMaps" data-ico="🗺️"><span class="nav-ico">🗺️</span><span class="nav-lbl">マップピック</span><span class="nav-sub">STAGE SELECT</span></button><button id="tabRegister" data-ico="✍️"><span class="nav-ico">✍️</span><span class="nav-lbl">参加登録</span><span class="nav-sub">ENTRY</span></button><button id="tabPractice" data-ico="⚔️"><span class="nav-ico">⚔️</span><span class="nav-lbl">練習試合</span><span class="nav-sub">FREE BATTLE</span></button><button id="tabAdmin" data-ico="⚙️"><span class="nav-ico">⚙️</span><span class="nav-lbl">管理者</span><span class="nav-sub">OPTIONS</span></button></div>
 
   <section id="viewPage"><div class="grid">
@@ -498,7 +515,13 @@ const MAP_IMAGES={'戦場':'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/4
 // 確実に届くロングポーリング方式に固定する。通常のブラウザは自動判定。
 const IN_APP_BROWSER=/\bLine\/|FBAN|FBAV|Instagram|KAKAOTALK|Twitter|TikTok|; wv\)/i.test(navigator.userAgent);
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=initializeFirestore(app,IN_APP_BROWSER?{experimentalForceLongPolling:true}:{experimentalAutoDetectLongPolling:true});
-const eventRef=doc(db,'events','main'),playersRef=collection(eventRef,'players'),matchesRef=collection(eventRef,'matches');
+// ===== 複数大会（最大2つ）=====
+// 大会1 = events/main（従来のデータをそのまま使用）、大会2 = events/main2
+const TOURNAMENTS=[{id:'main',key:'1',label:'大会1'},{id:'main2',key:'2',label:'大会2'}];
+function pickInitialTournament(){const q=new URLSearchParams(location.search).get('t');const byKey=TOURNAMENTS.find(t=>t.key===q);if(byKey)return byKey.id;try{const s=localStorage.getItem('tournamentId');if(TOURNAMENTS.some(t=>t.id===s))return s}catch(e){}return 'main'}
+let tournamentId=pickInitialTournament(),tournamentVersion=0;
+let eventRef=doc(db,'events',tournamentId),playersRef=collection(eventRef,'players'),matchesRef=collection(eventRef,'matches');
+const tournamentSummary={};
 let currentUser=null,event={status:'registration',name:'Smash Tournament',switches:2},players=[],matches=[],unsubs=[];
 let authInitialized=false,authError='',resolveAuthReady;const authReady=new Promise(r=>resolveAuthReady=r);
 const $=id=>document.getElementById(id);const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -733,23 +756,25 @@ async function reconcileAndAssign(force=false){
   if(!force&&Date.now()<reconcileCooldownUntil)return;
   if(!navigator.onLine)return;
   reconcileBusy=true;
+  const ver=tournamentVersion,mRef=matchesRef;
   try{
     let plan=planReconcile(matches);
     if(!plan.patches.length&&!plan.assigns.length)return;
     // 書き込む前に必ずサーバーの最新データで計算し直す。
     // 通信が止まっていた端末の古い画面から、終了済みの試合を巻き戻さないため。
-    const snap=await getDocsFromServer(matchesRef);
+    const snap=await getDocsFromServer(mRef);
+    if(ver!==tournamentVersion)return; // 計算中に別の大会へ切り替わった
     const server=snap.docs.map(d=>({id:d.id,...d.data()}));
     markServerSync();
     if(syncSig(server)!==syncSig(matches)){matches=server;render();refreshOpenMapModal();resubscribe('stale-reconcile')}
     plan=planReconcile(server);
-    if(plan.patches.length){const batch=writeBatch(db);for(const [id,p] of plan.patches)batch.update(doc(matchesRef,id),p);await batch.commit()}
+    if(plan.patches.length){const batch=writeBatch(db);for(const [id,p] of plan.patches)batch.update(doc(mRef,id),p);await batch.commit()}
     if(plan.assigns.length){
       // 台の割当は、関係する試合をすべて読み直してから行う（2台の端末が同時に同じ台を割り当てないように）。
       await runTransaction(db,async tx=>{
-        const snaps=await Promise.all(plan.watch.map(w=>tx.get(doc(matchesRef,w.id))));
+        const snaps=await Promise.all(plan.watch.map(w=>tx.get(doc(mRef,w.id))));
         snaps.forEach((sn,i)=>{const live=sn.data()||{},w=plan.watch[i];if(live.status!==w.status||(live.table??null)!==w.table)throw Error('stale')});
-        for(const [id,p] of plan.assigns)tx.update(doc(matchesRef,id),p);
+        for(const [id,p] of plan.assigns)tx.update(doc(mRef,id),p);
       });
     }
   }catch(e){if(e?.message!=='stale')console.warn('reconcile',e);reconcileCooldownUntil=Date.now()+(e?.message==='stale'?1500:8000)}
@@ -978,8 +1003,10 @@ function subscribe(){unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];
 // 「表示が止まっていないか」をサーバーに軽く確認する（進行中・待機中の試合だけ読むので通信量は少ない）。
 async function checkFreshness(){
   if(freshBusy||!navigator.onLine)return;freshBusy=true;
+  const ver=tournamentVersion;
   try{
     const [ev,snap]=await Promise.all([getDocFromServer(eventRef),getDocsFromServer(query(matchesRef,where('status','in',['playing','waiting'])))]);
+    if(ver!==tournamentVersion)return;
     const serverActive=snap.docs.map(d=>({id:d.id,...d.data()}));
     const localActive=matches.filter(m=>m.status==='playing'||m.status==='waiting');
     const evData=ev.exists()?ev.data():{};
@@ -989,6 +1016,7 @@ async function checkFreshness(){
       // 画面が古くなっていた → すぐ最新データで描き直し、リスナーもつなぎ直す
       if(evStale)event={...event,...evData};
       const all=await getDocsFromServer(matchesRef);
+      if(ver!==tournamentVersion)return;
       matches=all.docs.map(d=>({id:d.id,...d.data()}));
       render();refreshOpenMapModal();resubscribe('stale');
     }
@@ -1112,6 +1140,29 @@ async function rebuildTournament(){
 async function deleteAllMatches(){const snap=await getDocs(matchesRef);const b=writeBatch(db);snap.forEach(d=>b.delete(d.ref));await b.commit()}
 async function deleteAllPlayers(){const snap=await getDocs(playersRef);if(snap.empty)return;let batch=writeBatch(db),count=0;for(const d of snap.docs){batch.delete(d.ref);count++;if(count===450){await batch.commit();batch=writeBatch(db);count=0}}if(count)await batch.commit()}
 document.addEventListener('click',async e=>{const close=e.target.closest('#closeMapBtn,#closeVoteBtn');if(close){stopOpenMapLive();$('modalRoot').innerHTML='';return}const saveActor=e.target.closest('#saveActingPlayer');if(saveActor){const id=$('actingPlayerSelect').value;const mid=saveActor.dataset.actingMatch;const next=saveActor.dataset.nextAction;sessionStorage.setItem('actingPlayerId',id);$('modalRoot').innerHTML='';const mm=matches.find(x=>x.id===mid);if(mm){if(next==='map')openMap(mm);else if(next==='vote')openVote(mm)}return}const closeActor=e.target.closest('#closeActingPlayer');if(closeActor){stopOpenMapLive();$('modalRoot').innerHTML='';return}const mb=e.target.closest('[data-open-map]');if(mb){const m=matches.find(x=>x.id===mb.dataset.openMap);if(m){const ids=eligibleActingPlayers(m);if(ids.length>1)chooseActingPlayer(m,'map');else if(ids.length===1){sessionStorage.setItem('actingPlayerId',ids[0]);openMap(m)}else alert('この試合を操作できる参加者として認証されていません。\n\n参加登録したときと同じアプリ・ブラウザで開いてください。（LINEの中で登録した人はLINEの中で、Safari/Chromeで登録した人はそのブラウザで）')}return}const mapb=e.target.closest('[data-map-match]');if(mapb){const m=matches.find(x=>x.id===mapb.dataset.mapMatch);if(m&&!window.__smBusy){window.__smBusy=true;mapb.classList.add('sending');try{await mapAction(m,mapb.dataset.mapName)}catch(err){alert('マップ操作に失敗しました。通信状況を確認してもう一度押してください。\n'+err.message)}finally{window.__smBusy=false;mapb.classList.remove('sending')}}return}const vb=e.target.closest('[data-open-vote]');if(vb){const m=matches.find(x=>x.id===vb.dataset.openVote);if(m){const ids=eligibleActingPlayers(m);if(ids.length>1)chooseActingPlayer(m,'vote');else if(ids.length===1){sessionStorage.setItem('actingPlayerId',ids[0]);openVote(m)}else alert('この試合を操作できる参加者として認証されていません。\n\n参加登録したときと同じアプリ・ブラウザで開いてください。（LINEの中で登録した人はLINEの中で、Safari/Chromeで登録した人はそのブラウザで）')}return}const vote=e.target.closest('[data-vote-match]');if(vote){const m=matches.find(x=>x.id===vote.dataset.voteMatch);if(m&&!window.__smBusy){window.__smBusy=true;const t=vote.textContent;vote.disabled=true;vote.textContent='送信中…';try{const actor=$('voteActorSelect')?.value||null;await submitVote(m,vote.dataset.winner,actor);}catch(err){alert('投票に失敗しました。通信状況を確認してもう一度押してください。\n'+err.message)}finally{window.__smBusy=false;if(vote.isConnected){vote.disabled=false;vote.textContent=t}}}return}});
+function renderTournamentSwitch(){const box=$('tourSwitch');if(!box)return;
+  box.innerHTML=TOURNAMENTS.map(t=>{const sm=tournamentSummary[t.id]||{};const st=sm.status==='started'?'進行中':sm.exists?'受付中':'未使用';
+    return `<button type="button" class="tour-btn ${t.id===tournamentId?'active':''}" data-tour="${t.id}" data-st="${sm.status==='started'?'live':sm.exists?'open':'none'}"><span class="tour-no">${t.label}</span><span class="tour-name">${esc(sm.name||'Smash Tournament')}</span><span class="tour-st">● ${st}${sm.players!=null?` ・ ${sm.players}人`:''}</span></button>`}).join('');}
+function switchTournament(id){
+  if(id===tournamentId||!TOURNAMENTS.some(t=>t.id===id))return;
+  tournamentId=id;tournamentVersion++;
+  try{localStorage.setItem('tournamentId',id)}catch(e){}
+  try{const u=new URL(location.href);u.searchParams.set('t',TOURNAMENTS.find(t=>t.id===id).key);history.replaceState(null,'',u)}catch(e){}
+  eventRef=doc(db,'events',id);playersRef=collection(eventRef,'players');matchesRef=collection(eventRef,'matches');
+  stopOpenMapLive();$('modalRoot').innerHTML='';sessionStorage.removeItem('actingPlayerId');
+  event={status:'registration',name:'Smash Tournament',switches:2};players=[];matches=[];reconcileCooldownUntil=0;
+  renderTournamentSwitch();setSync('connecting');subscribe();render();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+// 両方の大会の名前・状態だけを軽く監視（セレクター表示用）
+for(const t of TOURNAMENTS){
+  const r=doc(db,'events',t.id);
+  onSnapshot(r,s=>{tournamentSummary[t.id]={...(tournamentSummary[t.id]||{}),exists:s.exists(),...(s.exists()?{name:s.data().name,status:s.data().status}:{})};renderTournamentSwitch()},()=>{});
+  onSnapshot(collection(r,'players'),s=>{tournamentSummary[t.id]={...(tournamentSummary[t.id]||{}),players:s.size};renderTournamentSwitch()},()=>{});
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tour]');if(b)switchTournament(b.dataset.tour)});
+try{const u=new URL(location.href);if(!u.searchParams.get('t')){u.searchParams.set('t',TOURNAMENTS.find(t=>t.id===tournamentId).key);history.replaceState(null,'',u)}}catch(e){}
+renderTournamentSwitch();
 setSync('connecting');subscribe();bootstrapAnon();
 // 通信順や一時的な古いBYEが残っても、進行中は定期的に自己修復する。
 setInterval(()=>{if(event.status==='started'&&!document.hidden)reconcileAndAssign();},2000);
