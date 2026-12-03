@@ -442,6 +442,36 @@ input:focus,select:focus{border-color:var(--sm-gold);box-shadow:0 0 0 3px #ffd23
 .tour-btn[data-st="live"] .tour-st{color:#7df0ad}.tour-btn.active[data-st="live"] .tour-st{color:#fff}
 .tour-btn[data-st="none"] .tour-st{opacity:.6}
 
+/* ---------- 練習試合 ---------- */
+.practice-vs{margin-top:12px}
+.your-turn{display:inline-block;margin-left:8px;padding:2px 10px;background:var(--sm-gold);color:#2a0a00;border-radius:3px;transform:skewX(-8deg);animation:smBlinkGold 1s ease-in-out infinite}
+@keyframes smBlinkGold{50%{box-shadow:0 0 16px #ffd23f}}
+.maps.not-my-turn .mapbtn:not(.banned){filter:saturate(.5) brightness(.75)}
+.practice-final{border-radius:4px;margin-top:12px;box-shadow:0 0 0 3px var(--sm-gold)!important}
+
+/* ---------- チュートリアル ---------- */
+#smTourAsk{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:18px;background:#000b;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.sm-ask{width:min(420px,100%);padding:24px 20px 20px;text-align:center;background:linear-gradient(160deg,#2a1016,#110a0d);box-shadow:0 0 0 2px var(--sm-red),0 24px 70px #000;
+  clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));animation:smModal .32s cubic-bezier(.2,1.3,.4,1) both}
+.sm-ask .ask-kick{font-family:var(--sm-font-num);letter-spacing:.3em;color:var(--sm-gold);font-size:13px}
+.sm-ask h2{font-family:var(--sm-font-head);font-weight:400;font-size:24px;margin:6px 0 8px;color:#fff;text-shadow:0 3px 0 #7a0a16}
+.sm-ask p{margin:0 0 18px;color:#e8d4c8;font-size:14px}
+.sm-ask .row{justify-content:center}
+.sm-ask button{min-width:120px}
+#smTourHole{position:fixed;z-index:9001;pointer-events:none;border-radius:6px;box-shadow:0 0 0 9999px #000000c4,0 0 0 3px var(--sm-gold),0 0 26px 4px #ffd23f88;transition:all .3s cubic-bezier(.2,.9,.3,1)}
+#smTourCard{position:fixed;z-index:9002;left:12px;right:12px;margin:auto;max-width:440px;padding:16px 16px 12px;background:linear-gradient(160deg,#2a1016,#120a0e);
+  box-shadow:0 0 0 2px var(--sm-red),0 18px 50px #000;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%);transition:top .3s cubic-bezier(.2,.9,.3,1)}
+#smTourCard .tc-step{font-family:var(--sm-font-num);letter-spacing:.18em;font-size:12px;color:var(--sm-gold)}
+#smTourCard h3{font-family:var(--sm-font-head);font-weight:400;font-size:19px;margin:2px 0 6px;color:#fff}
+#smTourCard p{margin:0;font-size:14px;line-height:1.7;color:#f1e2d8}
+#smTourCard ol{margin:6px 0 0;padding-left:20px;font-size:13.5px;line-height:1.7;color:#f1e2d8}
+#smTourCard .tc-nav{display:flex;align-items:center;gap:8px;margin-top:12px}
+#smTourCard .tc-dots{flex:1;display:flex;gap:4px}
+#smTourCard .tc-dots i{width:7px;height:7px;border-radius:50%;background:#ffffff33}
+#smTourCard .tc-dots i.on{background:var(--sm-gold)}
+#smTourCard button{min-height:38px;padding:8px 14px}
+#smTourBtn{min-height:0;padding:7px 11px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;clip-path:none}
+
 /* ---------- スマホ ---------- */
 @media(max-width:800px){
   .top{padding:16px 14px 18px}
@@ -469,7 +499,7 @@ input:focus,select:focus{border-color:var(--sm-gold);box-shadow:0 0 0 3px #ffd23
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><div><div class="brand"><span class="smash-mark" aria-hidden="true"></span><span class="brand-words"><span class="brand-kicker">SUPER SMASH BROS. ULTIMATE</span><span class="brand-main">SMASH <em>TOURNAMENT</em></span></span></div><div id="eventSub" class="muted">リアルタイム大会管理</div></div><div class="row"><span id="authPill" class="pill">接続中…</span><span id="statusPill" class="pill">大会未開始</span><button id="syncPill" class="pill" type="button" data-state="connecting" title="タップで再同期">● 接続中…</button></div></div>
+  <div class="top"><div><div class="brand"><span class="smash-mark" aria-hidden="true"></span><span class="brand-words"><span class="brand-kicker">SUPER SMASH BROS. ULTIMATE</span><span class="brand-main">SMASH <em>TOURNAMENT</em></span></span></div><div id="eventSub" class="muted">リアルタイム大会管理</div></div><div class="row"><span id="authPill" class="pill">接続中…</span><span id="statusPill" class="pill">大会未開始</span><button id="smTourBtn" class="pill" type="button">？ 使い方</button><button id="syncPill" class="pill" type="button" data-state="connecting" title="タップで再同期">● 接続中…</button></div></div>
   <div id="tourSwitch" class="tour-switch"></div>
   <div class="nav"><button id="tabView" class="active" data-ico="🏆"><span class="nav-ico">🏆</span><span class="nav-lbl">大会を見る</span><span class="nav-sub">TOURNAMENT</span></button><button id="tabMaps" data-ico="🗺️"><span class="nav-ico">🗺️</span><span class="nav-lbl">マップピック</span><span class="nav-sub">STAGE SELECT</span></button><button id="tabRegister" data-ico="✍️"><span class="nav-ico">✍️</span><span class="nav-lbl">参加登録</span><span class="nav-sub">ENTRY</span></button><button id="tabPractice" data-ico="⚔️"><span class="nav-ico">⚔️</span><span class="nav-lbl">練習試合</span><span class="nav-sub">FREE BATTLE</span></button><button id="tabAdmin" data-ico="⚙️"><span class="nav-ico">⚙️</span><span class="nav-lbl">管理者</span><span class="nav-sub">OPTIONS</span></button></div>
 
@@ -1032,7 +1062,23 @@ document.addEventListener('visibilitychange',()=>{
 window.addEventListener('pageshow',e=>{if(e.persisted){resubscribe('bfcache');checkFreshness()}});
 window.addEventListener('online',()=>{setSync('error');resubscribe('online');checkFreshness()});
 window.addEventListener('offline',()=>setSync('offline'));
-setInterval(()=>{if(!document.hidden)checkFreshness()},12000);
+setInterval(()=>{if(!document.hidden)checkFreshness()},8000);
+// 自分が対戦中の試合・開いているマップピック画面は4秒ごとに確認（1試合＝1回の読み取りだけ）
+let focusBusy=false;
+async function checkFocusMatch(){
+  if(focusBusy||window.__smBusy||!navigator.onLine||document.hidden)return;
+  const ids=new Set();const root=$('modalRoot').querySelector('.modal-back[data-live-map-match]');if(root)ids.add(root.dataset.liveMapMatch);
+  const uid=currentUser?.uid;if(uid&&!admin())for(const m of matches)if(m.status==='playing'&&(m.p1Uid===uid||m.p2Uid===uid))ids.add(m.id);
+  if(!ids.size)return;focusBusy=true;const ver=tournamentVersion;
+  try{
+    const snaps=await Promise.all([...ids].slice(0,2).map(id=>getDocFromServer(doc(matchesRef,id))));
+    if(ver!==tournamentVersion||window.__smBusy)return;markServerSync();
+    let changed=false;
+    for(const sn of snaps){if(!sn.exists())continue;const live={id:sn.id,...sn.data()};const i=matches.findIndex(x=>x.id===live.id);if(i<0||syncSig([live])!==syncSig([matches[i]])){if(i>=0)matches[i]=live;else matches.push(live);changed=true}}
+    if(changed){render();resubscribe('focus-stale');if(event.status==='started')setTimeout(reconcileAndAssign,80)}
+  }catch(e){}finally{focusBusy=false}
+}
+setInterval(checkFocusMatch,4000);
 document.addEventListener('click',e=>{if(e.target.closest('#syncPill')){setSync('connecting');resubscribe('manual');checkFreshness()}});
 $('registerBtn').onclick=async()=>{const btn=$('registerBtn'),notice=$('regError');notice.classList.add('hidden');const name=$('nameInput').value.trim();if(!name){notice.textContent='プレイヤー名を入力してください。';notice.classList.remove('hidden');return}if(event.status==='started'){notice.textContent='大会はすでに開始されています。';notice.classList.remove('hidden');return}if(admin()){notice.textContent='管理者ログイン中は参加登録できません。';notice.classList.remove('hidden');return}btn.disabled=true;btn.textContent='登録中…';try{await authReady;if(!currentUser)await signInAnonymously(auth);if(!currentUser)throw Error(authError||'匿名ログインを確認できませんでした。');await addDoc(playersRef,{uid:currentUser.uid,name,createdAt:serverTimestamp()});$('nameInput').value='';$('regNotice').textContent=`「${name}」で参加登録しました！続けて別の参加者も登録できます。`;notice.textContent='登録完了！';notice.classList.remove('hidden')}catch(e){notice.textContent=`登録に失敗しました。${e.code?` (${e.code})`:''} ${e.message||''}`;notice.classList.remove('hidden')}finally{render()}};
 $('loginBtn').onclick=async()=>{try{await signInWithEmailAndPassword(auth,$('adminEmail').value.trim(),$('adminPass').value);$('loginMsg').textContent='ログインしました。'}catch(e){$('loginMsg').textContent='ログイン失敗: '+e.message}};
@@ -1198,7 +1244,7 @@ function practiceWatch(id){
   });
 }
 async function practiceRefresh(force=false){
-  if(!practiceId||practiceSyncBusy||(!force&&Date.now()-practiceLastSync<12000)||!navigator.onLine)return;
+  const practiceLive=practiceData&&practiceData.phase!=='done';if(!practiceId||practiceSyncBusy||(!force&&Date.now()-practiceLastSync<(practiceLive?3500:12000))||!navigator.onLine)return;
   const id=practiceId;practiceSyncBusy=true;
   try{const snap=await getDocFromServer(doc(practiceRef,id));practiceApplySnapshot(snap,id)}
   catch(err){console.warn('Practice refresh failed',err);practiceStatus('通信待機中・自動再接続します')}
@@ -1210,23 +1256,35 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)practiceRe
 window.addEventListener('pageshow',()=>practiceRefresh(true));
 window.addEventListener('focus',()=>practiceRefresh(true));
 window.addEventListener('online',()=>{practiceStatus('再接続中…');practiceRefresh(true)});
-setInterval(()=>{if(!document.hidden)practiceRefresh()},15000);
+setInterval(()=>{if(!document.hidden)practiceRefresh()},4000);
 function practiceActor(){const uid=currentUser?.uid;const d=practiceData;if(!d||!uid)return 0;if(d.p1Uid===uid&&d.p2Uid===uid)return 0;if(d.p1Uid===uid)return 1;if(d.p2Uid===uid)return 2;return 0}
 function practiceNames(d){return [d.p1Name||'未参加',d.p2Name||'未参加']}
 function practiceMapState(d){const game=d.game||1;return {phase:game===1?'p1ban':'winnerBan',available:[...(game===1?FIRST_MAPS:LATER_MAPS)],banned:[],selected:null,game}}
 function practiceMapTurn(d){const phase=d.map?.phase;return phase==='p1ban'||phase==='p1choose'?1:phase==='p2ban'?2:phase==='winnerBan'?(d.lastWinner||1):phase==='loserChoose'?(d.lastWinner===1?2:1):0}
 function practiceRender(){const d=practiceData;if(!d){$('practiceActive').innerHTML='<span class="muted">参加中の試合はありません。</span>';return}const names=practiceNames(d),actor=practiceActor(),phase=d.phase||'setup',votes=d.ruleVotes||{},v=d.votes||{},map=d.map||{},code=d.id;
-let body=`<div class="notice">参加コード：<b>${practiceEsc(code)}</b>　${practiceEsc(names[0])} vs ${practiceEsc(names[1])}　${practiceEsc(phase)}</div>`;
+let body=`<div class="notice">参加コード：<b>${practiceEsc(code)}</b>　${practiceEsc(names[0])} vs ${practiceEsc(names[1])}　<span class="tag">${({setup:'相手の参加待ち',rules:'BO形式を決定中',playing:'対戦中',done:'終了'})[phase]||practiceEsc(phase)}</span></div>`;
 if(phase==='setup'&&actor!==1&&!d.p2Uid)body+=`<div class="field"><label>あなたの名前</label><input id="practiceName" maxlength="20" placeholder="プレイヤー名"></div><button data-practice="name">名前を登録</button><p class="muted">両者の名前が登録されたらBO形式を投票します。</p>`;
 if(phase==='setup'&&actor===1)body+='<p class="muted">相手が参加コードで入室するのを待っています。</p>';
 if(phase==='rules')body+=`<p>BO形式を両者が選択： ${votes['1']||'未投票'} / ${votes['2']||'未投票'}</p><div class="row"><button data-practice="rule" data-val="3">BO3</button><button data-practice="rule" data-val="5">BO5</button></div>`;
 if(phase==='playing'){
-body+=`<h3>第${d.game||1}ゲーム / BO${d.bo}　${d.s1||0} - ${d.s2||0}</h3>`;
-
-if(!map.selected){const turn=practiceMapTurn(d);body+=`<h3>🗺️ マップピック</h3><p>${practiceEsc(map.phase)} / 操作：${practiceEsc(names[turn-1]||'待機')}</p><div class="row">${(map.available||[]).map(m=>`<button data-practice="map" data-val="${practiceEsc(m)}" ${actor!==turn?'disabled':''}>${practiceEsc(m)}</button>`).join('')}</div>`}
-else{body+=`<h3>🗺️ 決定ステージ：${practiceEsc(map.selected)}</h3>${MAP_IMAGES[map.selected]?`<img src="${MAP_IMAGES[map.selected]}" alt="${practiceEsc(map.selected)}" style="width:100%;max-width:360px;border-radius:12px">`:''}<p>第${d.game}ゲームの勝者に投票</p><div class="row"><button data-practice="vote" data-val="1" ${!actor?'disabled':''}>${practiceEsc(names[0])}の勝ち</button><button data-practice="vote" data-val="2" ${!actor?'disabled':''}>${practiceEsc(names[1])}の勝ち</button></div><p>投票状況：${practiceEsc(names[0])} ${v['1']?'✅':'⏳'} / ${practiceEsc(names[1])} ${v['2']?'✅':'⏳'}</p>`}
+const g=d.game||1;
+body+=`<div class="match playing vs-card practice-vs"><div class="match-head"><b>練習試合</b><span class="tag">第${g}ゲーム / BO${d.bo}</span></div><div class="vs-row"><div class="vs-side p1"><span class="vs-tag">P1${actor===1?'（あなた）':''}</span><span class="vs-name">${practiceEsc(names[0])}</span><span class="vs-score">${d.s1||0}</span></div><div class="vs-mid">VS</div><div class="vs-side p2"><span class="vs-tag">P2${actor===2?'（あなた）':''}</span><span class="vs-name">${practiceEsc(names[1])}</span><span class="vs-score">${d.s2||0}</span></div></div></div>`;
+if(!map.selected){
+  const turn=practiceMapTurn(d),myTurn=!!actor&&actor===turn;
+  const pool=g===1?FIRST_MAPS:LATER_MAPS,avail=map.available||[];
+  const text=map.phase==='p1ban'?'先行：1つ拒否':map.phase==='p2ban'?`後攻：2つ拒否（あと${2-(map.p2Bans||0)}つ）`:map.phase==='p1choose'?'先行：残り2つから選択':map.phase==='winnerBan'?`前試合の勝者：2つ拒否（あと${2-(map.winnerBans||0)}つ）`:map.phase==='loserChoose'?'前試合の敗者：1つ選択':'マップピック';
+  body+=`<div class="title" style="margin-top:14px">🎮 ステージ選択：第${g}試合</div>`;
+  body+=`<div class="notice">${text} — ${practiceEsc(names[turn-1]||'待機')}の操作${myTurn?'<b class="your-turn">あなたの番です！</b>':actor?'<span class="small">（相手の操作を待っています）</span>':''}</div>`;
+  if((map.banned||[]).length)body+=`<div class="ban-row"><span class="turn">拒否：${map.banned.map(practiceEsc).join(' / ')}</span></div>`;
+  body+=`<div class="maps ${myTurn?'':'not-my-turn'}">${pool.map(x=>{const banned=!avail.includes(x);return `<button class="mapbtn ${banned?'banned':''}" data-practice="map" data-val="${practiceEsc(x)}" ${banned?'disabled':''}><img src="${MAP_IMAGES[x]||''}" alt="${practiceEsc(x)}"><span class="mapname">${practiceEsc(x)}</span></button>`}).join('')}</div>`;
+  body+=`<div class="small muted" style="margin-top:10px">第1試合：先行1拒否 → 後攻2拒否 → 先行が残り2つから選択。第2試合以降：前試合の勝者2拒否 → 敗者1選択。</div>`;
+}else{
+  body+=`<div class="picked-banner"><span>🗺️ 第${g}ゲームの対戦ステージ</span>${MAP_IMAGES[map.selected]?`<img class="picked-stage-image" src="${MAP_IMAGES[map.selected]}" alt="${practiceEsc(map.selected)}">`:''}<strong>${practiceEsc(map.selected)}</strong><span>マップ選択完了 ✓　結果を投票してください</span></div>`;
+  body+=`<div class="result-buttons">${[1,2].map(w=>`<button data-practice="vote" data-val="${w}" ${!actor?'disabled':''}>${practiceEsc(names[w-1])} が第${g}試合に勝利</button>`).join('')}</div>`;
+  body+=`<div class="vote-grid" style="margin-top:12px">${[1,2].map(p=>`<div class="vote-card ${v[p]?'ok':''}"><b>${practiceEsc(names[p-1])}</b><div class="small">${v[p]?`✓ 投票完了：${practiceEsc(names[v[p]-1])}`:'⏳ 投票待ち'}</div></div>`).join('')}</div>`;
 }
-if(phase==='done')body+=`<h2>🏆 ${practiceEsc(names[(d.winner||1)-1])} 勝利！</h2><h3>${d.s1} - ${d.s2}</h3><p>${d.keepRecord?'この結果は5日間記録されます。':'この結果は履歴に残しません。'}</p>`;
+}
+if(phase==='done')body+=`<div class="final-result practice-final"><div class="game-text">GAME!</div><div class="title">🏆 練習試合 終了</div><div class="final-winner">${practiceEsc(names[(d.winner||1)-1])} WIN!</div><div class="final-players">${practiceEsc(names[0])} vs ${practiceEsc(names[1])}</div><div class="final-score">${d.s1} - ${d.s2}</div><div class="muted">${d.keepRecord?'この結果は5日間記録されます。':'この結果は履歴に残しません。'}</div></div>`;
 $('practiceActive').innerHTML=body;
 }
 async function practiceMutate(transform){if(!practiceId)return;try{await runTransaction(db,async tx=>{const ref=doc(practiceRef,practiceId),snap=await tx.get(ref);if(!snap.exists())throw Error('試合が見つかりません');const old=snap.data();const patch=transform(old);if(patch)tx.update(ref,patch)});}catch(e){practiceMsg('操作できませんでした：'+e.message)}}
@@ -1236,6 +1294,7 @@ $('practiceActive').addEventListener('click',async e=>{const btn=e.target.closes
 if(action==='name'){const name=$('practiceName')?.value.trim();if(!name)return practiceMsg('名前を入力してください');await practiceMutate(d=>{if(d.phase!=='setup'||d.p1Uid===currentUser.uid||d.p2Uid||d.p2Name)return null;return {p2Name:name.slice(0,20),p2Uid:currentUser.uid,phase:'rules'}});return}
 if(!actor)return practiceMsg('この試合の参加者ではありません');
 if(action==='rule')return practiceMutate(d=>{if(d.phase!=='rules')return null;const rv={...d.ruleVotes,[actor]:val};const same=rv['1']&&rv['1']===rv['2'];return {ruleVotes:rv,...(same?{phase:'playing',bo:Number(val),map:practiceMapState(d)}:{})}});
+if(action==='map'&&practiceMapTurn(practiceData)!==actor)return alert('今は相手の操作です。');
 if(action==='map')return practiceMutate(d=>{if(d.phase!=='playing'||d.map?.selected||practiceMapTurn(d)!==actor||!d.map.available.includes(val))return null;const m={...d.map,available:[...d.map.available],banned:[...(d.map.banned||[])]};if(m.phase==='p1ban'){m.available=m.available.filter(x=>x!==val);m.banned.push(val);m.phase='p2ban';m.p2Bans=0}else if(m.phase==='p2ban'){m.available=m.available.filter(x=>x!==val);m.banned.push(val);m.p2Bans=(m.p2Bans||0)+1;if(m.p2Bans===2)m.phase='p1choose'}else if(m.phase==='winnerBan'){m.available=m.available.filter(x=>x!==val);m.banned.push(val);m.winnerBans=(m.winnerBans||0)+1;if(m.winnerBans===2)m.phase='loserChoose'}else if(m.phase==='p1choose'||m.phase==='loserChoose'){m.selected=val;m.phase='selected'}return {map:m}});
 if(action==='vote')return practiceMutate(d=>{if(d.phase!=='playing'||!d.map?.selected)return null;const v={...d.votes,[actor]:Number(val)};if(v['1']&&v['2']&&v['1']===v['2']){const w=v['1'],s1=(d.s1||0)+(w===1?1:0),s2=(d.s2||0)+(w===2?1:0),done=Math.max(s1,s2)>=Math.ceil(d.bo/2);return {votes:{},s1,s2,lastWinner:w,phase:done?'done':'playing',winner:done?w:null,finishedAt:done?Date.now():null,...(done?{}:{game:(d.game||1)+1,map:practiceMapState({game:(d.game||1)+1})})}}return {votes:v}});
 });
@@ -1276,6 +1335,57 @@ if(practiceId)practiceWatch(practiceId);
   if(root)new MutationObserver(()=>{const m=root.querySelector('.modal');
     if(m&&had&&!m.classList.contains('final-result'))m.classList.add('sm-still');had=!!m;
   }).observe(root,{childList:true});
+})();
+</script>
+
+<script>
+(()=>{
+  const $=id=>document.getElementById(id);
+  const DAY=86400000,AWAY_DAYS=7;
+  const steps=[
+    {el:()=>$('tourSwitch'),tab:'tabView',t:'大会を選ぶ',b:'<p>大会は2つまで同時に開催できます。ここで「大会1」「大会2」を切り替えます。<br>LINEで送られてきたURLから開くと、その大会が最初に表示されます。</p>'},
+    {el:()=>$('tabRegister'),tab:'tabView',t:'① 参加登録',b:'<p>「参加登録」でプレイヤー名を入れて登録します。</p><p style="margin-top:6px"><b>⚠ 登録したのと同じアプリ・ブラウザで最後まで操作してください。</b>違うブラウザで開くと本人として認識されません。</p>'},
+    {el:()=>$('playing')?.closest('.card'),tab:'tabView',t:'② 自分の試合が始まったら',b:'<p>大会が始まると、試合が自動で台に割り当てられ「現在プレイ中」に表示されます。<br>書かれている<b>台番号のSwitch</b>へ向かいましょう。</p>'},
+    {el:()=>$('playing')?.closest('.card'),tab:'tabView',t:'③ マップピック',b:'<p>「マップピック」を押して、交互にステージを選びます。</p><ol><li><b>第1試合</b>：先行が1つ拒否 → 後攻が2つ拒否 → 先行が残り2つから選ぶ</li><li><b>第2試合以降</b>：前の試合の勝者が2つ拒否 → 敗者が選ぶ</li></ol><p class="small" style="margin-top:6px">相手の操作はリアルタイムで自分の画面に反映されます。</p>'},
+    {el:()=>$('playing')?.closest('.card'),tab:'tabView',t:'④ 勝敗を投票',b:'<p>1試合終わるごとに、<b>2人とも「勝った人」</b>を押します。<br>2人の投票が一致すると結果が確定し、次の試合（またはトーナメントの次の対戦）へ自動で進みます。</p>'},
+    {el:()=>$('bracket')?.closest('.card'),tab:'tabView',t:'トーナメント表',b:'<p>勝者側・敗者側（ダブルエリミネーション）の進み具合はここで確認できます。<br><b>LIVE</b> が付いているのが今プレイ中の試合です。</p>'},
+    {el:()=>$('syncPill'),tab:'tabView',t:'通信状態',b:'<p><b style="color:#7df0ad">● 同期中</b>なら最新の状態です。<br>黄色や赤のときは、ここを<b>タップすると再同期</b>できます。</p>'},
+    {el:()=>$('tabPractice'),tab:'tabView',t:'練習試合',b:'<p>大会とは別に、いつでも対戦できます。<br>「練習試合を開始する」→ 表示された<b>4文字の参加コード</b>を相手に伝えて、相手はコードを入力して参加します。マップピックと投票は本戦と同じです。</p>'},
+    {el:()=>$('smTourBtn'),tab:'tabView',t:'準備完了！',b:'<p>このチュートリアルは、上の「<b>？ 使い方</b>」からいつでも見直せます。<br>それでは、大乱闘スタート！</p>'}
+  ];
+  let i=0,hole,card;
+  function place(){
+    const s=steps[i];const el=s.el();
+    if(!hole){hole=document.createElement('div');hole.id='smTourHole';document.body.appendChild(hole)}
+    if(!card){card=document.createElement('div');card.id='smTourCard';document.body.appendChild(card)}
+    card.innerHTML=`<div class="tc-step">STEP ${i+1} / ${steps.length}</div><h3>${s.t}</h3>${s.b}<div class="tc-nav"><div class="tc-dots">${steps.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div><button type="button" data-tc="skip">終了</button>${i>0?'<button type="button" data-tc="prev">戻る</button>':''}<button type="button" class="primary" data-tc="next">${i===steps.length-1?'はじめる！':'次へ'}</button></div>`;
+    if(!el){hole.style.opacity=0;card.style.top='30%';return}
+    const r=el.getBoundingClientRect(),pad=6,vh=innerHeight;
+    const top=Math.max(4,r.top-pad),h=Math.min(r.height+pad*2,vh*0.5);
+    Object.assign(hole.style,{opacity:1,left:Math.max(4,r.left-pad)+'px',top:top+'px',width:Math.min(innerWidth-8,r.width+pad*2)+'px',height:h+'px'});
+    const ch=card.offsetHeight||220;
+    card.style.top=(top+h+12+ch<vh?top+h+12:Math.max(8,top-ch-12))+'px';
+  }
+  function show(){
+    const s=steps[i];if(s.tab)$(s.tab)?.click();
+    setTimeout(()=>{const el=s.el();if(el){const r=el.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight*0.55)el.scrollIntoView({block:'center',behavior:'instant'})}place()},60);
+  }
+  function end(){hole?.remove();card?.remove();hole=card=null;removeEventListener('resize',place);removeEventListener('scroll',place,true)}
+  function start(){i=0;addEventListener('resize',place);addEventListener('scroll',place,true);show()}
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('[data-tc]');if(b){const a=b.dataset.tc;if(a==='skip')end();else if(a==='prev'){i=Math.max(0,i-1);show()}else if(a==='next'){if(i>=steps.length-1)end();else{i++;show()}}return}
+    if(e.target.closest('#smTourBtn'))start();
+  });
+  // 初めて・久しぶり（7日以上）に開いたときは確認する
+  function ask(){
+    let last=0;try{last=Number(localStorage.getItem('smLastVisit')||0);localStorage.setItem('smLastVisit',String(Date.now()))}catch(e){return}
+    if(last&&Date.now()-last<AWAY_DAYS*DAY)return;
+    const w=document.createElement('div');w.id='smTourAsk';
+    w.innerHTML=`<div class="sm-ask"><div class="ask-kick">${last?'WELCOME BACK':'WELCOME'}</div><h2>${last?'おかえりなさい！':'ようこそ！'}</h2><p>${last?'久しぶりですね。':''}使い方のチュートリアルを見ますか？<br><span class="small muted">（1分ほどで終わります）</span></p><div class="row"><button type="button" data-ask="no">スキップ</button><button type="button" class="primary" data-ask="yes">見る！</button></div></div>`;
+    w.addEventListener('click',e=>{const b=e.target.closest('[data-ask]');if(!b)return;w.remove();if(b.dataset.ask==='yes')start()});
+    document.body.appendChild(w);
+  }
+  setTimeout(ask,document.getElementById('smIntro')?2300:500);
 })();
 </script>
 </body></html>
