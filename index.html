@@ -472,6 +472,58 @@ input:focus,select:focus{border-color:var(--sm-gold);box-shadow:0 0 0 3px #ffd23
 #smTourCard button{min-height:38px;padding:8px 14px}
 #smTourBtn{min-height:0;padding:7px 11px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;clip-path:none}
 
+/* ---------- 試合終了演出 v2 ---------- */
+.final-back{padding:0!important;background:#000!important;backdrop-filter:none!important;cursor:pointer}
+.modal.final-result.fr{width:100%;height:100%;max-width:none;max-height:none!important;padding:0!important;border-radius:0;overflow:hidden!important;
+  background:#000!important;box-shadow:none!important;clip-path:none;animation:none!important}
+.modal.final-result.fr:before{display:none}
+.fr-stage{--wc:#ff2a3a;--wc2:#7a0a16;position:relative;width:100%;height:100%;min-height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  background:radial-gradient(ellipse 120% 70% at 50% 60%,color-mix(in srgb,var(--wc) 22%,#000) 0%,#000 65%)}
+.fr-stage[data-win="p2"]{--wc:#1f8bff;--wc2:#0b3d8a}
+.fr-inline{height:380px;min-height:0;margin-top:12px;border-radius:4px;box-shadow:0 0 0 1px #ffffff1a}
+.fr-stage:before{content:"";position:absolute;inset:-20%;background:repeating-linear-gradient(-12deg,transparent 0 46px,#ffffff06 46px 48px);animation:frDrift 9s linear infinite}
+@keyframes frDrift{to{transform:translateX(96px)}}
+/* GAME! */
+.fr-flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:5;pointer-events:none;animation:frFlash .5s .08s ease-out both}
+.fr-slash{position:absolute;left:-10%;right:-10%;top:50%;height:3px;margin-top:-1px;z-index:2;opacity:0;
+  background:linear-gradient(90deg,transparent,var(--wc) 20%,#fff 50%,var(--wc) 80%,transparent);box-shadow:0 0 24px 4px var(--wc);
+  transform:rotate(-7deg) scaleX(0);animation:frSlash 1.2s .05s cubic-bezier(.6,0,.2,1) both}
+.fr-game{position:absolute;z-index:4;left:0;right:0;top:50%;text-align:center;opacity:0;
+  font-family:var(--sm-font-num);font-style:italic;font-size:clamp(84px,26vw,220px);line-height:1;letter-spacing:.01em;color:#fff;
+  text-shadow:0 0 30px var(--wc),0 0 80px var(--wc2);animation:frGame 1.35s cubic-bezier(.2,.9,.25,1) both}
+@keyframes frFlash{0%{opacity:0}15%{opacity:.9}100%{opacity:0}}
+@keyframes frSlash{0%{opacity:1;transform:rotate(-7deg) scaleX(0)}25%{opacity:1;transform:rotate(-7deg) scaleX(1)}75%{opacity:1;transform:rotate(-7deg) scaleX(1) scaleY(1)}100%{opacity:0;transform:rotate(-7deg) scaleX(1) scaleY(30)}}
+@keyframes frGame{0%{opacity:0;transform:translateY(-50%) scale(2.4);filter:blur(10px)}14%{opacity:1;transform:translateY(-50%) scale(1);filter:blur(0)}20%{transform:translateY(-50%) scale(1.04);letter-spacing:.01em;filter:blur(0)}26%{transform:translateY(-50%) scale(1)}72%{opacity:1;transform:translateY(-50%) scale(1);letter-spacing:.01em;filter:blur(0)}100%{opacity:0;transform:translateY(-50%) scale(.9);letter-spacing:.3em;filter:blur(6px)}}
+/* リザルト */
+.fr-body{position:relative;z-index:3;width:min(720px,100%);padding:0 0 10px;text-align:center}
+.fr-body>*{opacity:0;animation:frIn .55s cubic-bezier(.2,.9,.25,1) both}
+.fr-label{animation-delay:1.25s!important;margin-bottom:14px}
+.fr-label span{display:inline-block;padding:4px 14px;font-size:12px;font-weight:800;letter-spacing:.2em;color:#fff;background:#ffffff14;border-left:3px solid var(--wc);transform:skewX(-12deg)}
+.fr-win{animation-delay:1.35s!important;font-family:var(--sm-font-num);letter-spacing:.6em;padding-left:.6em;font-size:clamp(14px,3.6vw,20px);color:#ffd23f}
+.fr-name{animation:frName .7s 1.42s cubic-bezier(.2,.9,.25,1) both!important;font-family:var(--sm-font-head);font-style:italic;font-size:clamp(38px,11vw,84px);line-height:1.1;
+  color:#fff;padding:4px 20px 10px;word-break:break-all;text-shadow:0 4px 0 var(--wc2),0 0 40px color-mix(in srgb,var(--wc) 60%,transparent)}
+.fr-band{animation-delay:1.65s!important;display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;margin:18px 0 0;
+  background:linear-gradient(90deg,#ff2a3a22,transparent 35%,transparent 65%,#1f8bff22);border-top:1px solid #ffffff1f;border-bottom:1px solid #ffffff1f}
+.fr-side{display:flex;flex-direction:column;justify-content:center;padding:12px 16px;min-width:0;opacity:.45;transition:opacity .3s}
+.fr-side.p1{text-align:left;box-shadow:inset 4px 0 #ff2a3a}.fr-side.p2{text-align:right;box-shadow:inset -4px 0 #1f8bff}
+.fr-side.won{opacity:1}
+.fr-tag{font-family:var(--sm-font-num);font-size:12px;letter-spacing:.2em;color:#ffffffa0}
+.fr-pn{font-weight:900;font-size:clamp(14px,3.6vw,18px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fr-score{display:flex;align-items:center;gap:10px;padding:4px 14px;font-family:var(--sm-font-num);font-style:italic}
+.fr-score b{font-weight:400;font-size:clamp(48px,13vw,84px);line-height:1;color:#ffffff70}
+.fr-score b.won{color:#fff;text-shadow:0 0 22px var(--wc)}
+.fr-score i{font-size:30px;color:#ffffff50}
+.fr-foot{animation-delay:1.9s!important;margin-top:18px;font-size:12px;color:#ffffff80;letter-spacing:.08em}
+.fr-timer{display:block;width:120px;height:2px;margin:0 auto 8px;background:#ffffff24;position:relative;overflow:hidden}
+.fr-timer:after{content:"";position:absolute;inset:0;background:var(--wc);transform-origin:left;animation:frTimer 4.1s 1.9s linear both}
+@keyframes frTimer{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@keyframes frIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes frName{0%{opacity:0;clip-path:inset(0 100% 0 0);transform:translateX(-30px) skewX(-8deg)}100%{opacity:1;clip-path:inset(0 0 0 0);transform:none}}
+.fr-still *,.fr-still:before{animation:none!important}
+.fr-still .fr-game,.fr-still .fr-flash,.fr-still .fr-slash{opacity:0}
+.fr-still .fr-body>*{opacity:1}
+@media(prefers-reduced-motion:reduce){.fr-body>*{opacity:1!important}.fr-game,.fr-flash,.fr-slash{display:none}}
+
 /* ---------- スマホ ---------- */
 @media(max-width:800px){
   .top{padding:16px 14px 18px}
@@ -819,11 +871,29 @@ function mapButtons(m){const s=m.mapState;if(!s)return '';const pool=s.game===1?
 function mapModal(m){const s=m.mapState||newMapState(m.game||1);const adminMode=admin();let who='';if(s.turn==='p1')who=playerName(m.p1);else if(s.turn==='p2')who=playerName(m.p2);else if(s.turn==='winner')who=playerName(s.previousWinner);else if(s.turn==='loser')who=playerName(s.previousLoser);
   return `<div class="modal-back"><div class="modal"><div class="title">🎮 ステージ選択：${esc(stageName(m))} / 第${s.game}試合</div><div class="notice">${esc(mapPhaseText(m))}${who?` — ${esc(who)}の操作`:''}</div><div class="ban-row">${s.bannedByP1?.length?`<span class="turn">${s.game===1?'先行拒否':'前試合の勝者拒否'}：${esc(s.bannedByP1.join(' / '))}</span>`:''}${s.bannedByP2?.length?`<span class="turn">後攻拒否：${esc(s.bannedByP2.join(' / '))}</span>`:''}</div>${mapButtons(m)}<div class="row" style="margin-top:14px"><button id="closeMapBtn">閉じる</button></div><div class="small muted" style="margin-top:10px">第1試合：先行1拒否 → 後攻2拒否 → 先行が残り2つから選択。第2試合以降：前試合の勝者2拒否 → 敗者1選択。</div></div></div>`}
 let openMapUnsub=null;let finalResultTimer=null;
+function finishFX({winner,p1,p2,s1,s2,winSide,label,foot,inline=false}){
+  const side=winSide===2?'p2':'p1';
+  return `<div class="fr-stage ${inline?'fr-inline':''}" data-win="${side}">
+   <div class="fr-flash"></div><div class="fr-slash"></div><div class="fr-game">GAME!</div>
+   <div class="fr-body">
+    <div class="fr-label"><span>${esc(label)}</span></div>
+    <div class="fr-win">WINNER</div>
+    <div class="fr-name">${esc(winner)}</div>
+    <div class="fr-band">
+      <div class="fr-side p1 ${winSide===1?'won':''}"><span class="fr-tag">P1</span><span class="fr-pn">${esc(p1)}</span></div>
+      <div class="fr-score"><b class="${winSide===1?'won':''}">${s1}</b><i>-</i><b class="${winSide===2?'won':''}">${s2}</b></div>
+      <div class="fr-side p2 ${winSide===2?'won':''}"><span class="fr-tag">P2</span><span class="fr-pn">${esc(p2)}</span></div>
+    </div>
+    ${foot?`<div class="fr-foot">${foot}</div>`:''}
+   </div></div>`;
+}
+window.__finishFX=finishFX;
 function showFinalResult(m){
  stopOpenMapLive();if(finalResultTimer)clearTimeout(finalResultTimer);
  const score=`${Number(m.s1||0)} - ${Number(m.s2||0)}`;
- $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal final-result"><div class="game-text">GAME!</div><div class="title">🏆 対戦終了</div><div class="final-winner">${esc(playerName(m.winner,m.winnerName||'勝者'))} WIN!</div><div class="final-players">${esc(playerName(m.p1,m.p1Name))} vs ${esc(playerName(m.p2,m.p2Name))}</div><div class="final-score">${score}</div><div class="muted">5秒後に画面を閉じます</div></div></div>`;
- finalResultTimer=setTimeout(()=>{if($('modalRoot').querySelector('.final-result'))$('modalRoot').innerHTML='';finalResultTimer=null;},5000);
+ $('modalRoot').innerHTML=`<div class="modal-back final-back"><div class="modal final-result fr">${finishFX({winner:playerName(m.winner,m.winnerName||'勝者'),p1:playerName(m.p1,m.p1Name),p2:playerName(m.p2,m.p2Name),s1:Number(m.s1||0),s2:Number(m.s2||0),winSide:m.winner===m.p2?2:1,label:stageName(m),foot:'<span class="fr-timer"></span>タップで閉じる'})}</div></div>`;
+ $('modalRoot').querySelector('.final-back')?.addEventListener('click',()=>{if(finalResultTimer)clearTimeout(finalResultTimer);finalResultTimer=null;$('modalRoot').innerHTML=''});
+ finalResultTimer=setTimeout(()=>{if($('modalRoot').querySelector('.final-result'))$('modalRoot').innerHTML='';finalResultTimer=null;},6000);
 }
 
 function stopOpenMapLive(){if(openMapUnsub){openMapUnsub();openMapUnsub=null}}
@@ -1284,8 +1354,8 @@ if(!map.selected){
   body+=`<div class="vote-grid" style="margin-top:12px">${[1,2].map(p=>`<div class="vote-card ${v[p]?'ok':''}"><b>${practiceEsc(names[p-1])}</b><div class="small">${v[p]?`✓ 投票完了：${practiceEsc(names[v[p]-1])}`:'⏳ 投票待ち'}</div></div>`).join('')}</div>`;
 }
 }
-if(phase==='done')body+=`<div class="final-result practice-final"><div class="game-text">GAME!</div><div class="title">🏆 練習試合 終了</div><div class="final-winner">${practiceEsc(names[(d.winner||1)-1])} WIN!</div><div class="final-players">${practiceEsc(names[0])} vs ${practiceEsc(names[1])}</div><div class="final-score">${d.s1} - ${d.s2}</div><div class="muted">${d.keepRecord?'この結果は5日間記録されます。':'この結果は履歴に残しません。'}</div></div>`;
-$('practiceActive').innerHTML=body;
+if(phase==='done')body+=finishFX({winner:names[(d.winner||1)-1],p1:names[0],p2:names[1],s1:d.s1||0,s2:d.s2||0,winSide:d.winner===2?2:1,label:'練習試合 / BO'+(d.bo||''),foot:d.keepRecord?'この結果は5日間記録されます':'この結果は履歴に残りません',inline:true});
+const prevDone=$('practiceActive').querySelector('.fr-stage');$('practiceActive').innerHTML=body;if(prevDone)$('practiceActive').querySelector('.fr-stage')?.classList.add('fr-still');
 }
 async function practiceMutate(transform){if(!practiceId)return;try{await runTransaction(db,async tx=>{const ref=doc(practiceRef,practiceId),snap=await tx.get(ref);if(!snap.exists())throw Error('試合が見つかりません');const old=snap.data();const patch=transform(old);if(patch)tx.update(ref,patch)});}catch(e){practiceMsg('操作できませんでした：'+e.message)}}
 $('practiceCreate').onclick=async()=>{if(!currentUser)return practiceMsg('認証中です。少し待ってください。');const name=prompt('作成者のプレイヤー名を入力してください');if(!name?.trim())return;const keep=confirm('この練習試合の結果を5日間記録しますか？\nOK：記録する / キャンセル：記録しない');const id=practiceCode();try{await runTransaction(db,async tx=>{const ref=doc(practiceRef,id);if((await tx.get(ref)).exists())throw Error('参加コードが重複しました。もう一度作成してください。');tx.set(ref,{p1Name:name.trim().slice(0,20),p1Uid:currentUser.uid,p2Name:'',p2Uid:'',keepRecord:keep,phase:'setup',createdAt:Date.now(),expiresAt:Date.now()+5*86400000,ruleVotes:{},votes:{},game:1,s1:0,s2:0});});practiceWatch(id);practiceMsg('参加コード '+id+' を相手に共有してください。')}catch(e){console.error('Practice creation failed',e);practiceMsg('作成失敗：'+(e.code||'unknown')+' / '+e.message+'（Firestoreルールも更新してください）')}};
